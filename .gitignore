@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.example
+deploy/certs/
+deploy/acme.json
+data/
+*.log
