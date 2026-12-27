@@ -45,7 +45,7 @@ services:
       - traefik.http.routers.inbox.rule=Host(`inbox.${DOMAIN:?set DOMAIN}`)
       - traefik.http.routers.inbox.entrypoints=websecure
       - traefik.http.routers.inbox.tls.certresolver=letsencrypt
-      - traefik.http.routers.inbox.middlewares=demoauth@docker
+      - traefik.http.routers.inbox.middlewares=sso@docker
       - traefik.http.services.inbox.loadbalancer.server.port=8080
     networks: [inbox-net, edge]
 

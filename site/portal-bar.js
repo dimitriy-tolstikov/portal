@@ -1,8 +1,12 @@
 /* Portal bar: кнопка на портал, меню модулей, текущий пользователь, экран загрузки переходов.
    Канонический файл лежит на portal.* и подключается во все модули одной строкой:
-   <script src="https://portal.tolstik.dev/portal-bar.js?v=1" data-portal-bar defer></script>
+   <script src="https://portal.tolstik.dev/portal-bar.js?v=2" data-portal-bar defer></script>
    Режимы пользователя: data-user-mode="guest" (по умолчанию, тянет /me из auth) или "owner" (статичная подпись).
-   Скрипт самодостаточен: свои стили и DOM, без внешних зависимостей. Если портал недоступен — просто не загружается. */
+   Скрипт самодостаточен: свои стили и DOM, без внешних зависимостей. Если портал недоступен — просто не загружается.
+   Инициализация — после window load: SPA (Next/React) при гидратации сносит чужие узлы,
+   вставленные в body до своей инициализации (ошибка гидратации #418 на tasks). */
+if (!window.__portalBarLoaded) {
+window.__portalBarLoaded = true;
 (function () {
   'use strict';
   var BAR_H = 44;
@@ -25,6 +29,8 @@
   var nameOf = {};
   MODULES.forEach(function (m) { nameOf[m.sub] = m.name; });
 
+  function init() {
+  if (document.getElementById('portal-bar')) return;
   /* --- стили --- */
   var css = [
     ':root{--portal-bar-h:' + BAR_H + 'px}',
@@ -56,10 +62,9 @@
     '#portal-loading{position:fixed;inset:0;z-index:2147483001;display:none;place-items:center;',
     'background:rgba(13,17,23,.88);color:#e6edf3;font:16px/1.4 system-ui,sans-serif;text-align:center}',
     '#portal-loading.on{display:grid}',
-    '#portal-loading .pl-spin{width:44px;height:44px;margin:0 auto 14px;border-radius:50%;',
+    '#portal-loading .pl-spin{width:44px;height:44px;margin:0 auto 14px;border-radius:50%;will-change:transform;',
     'border:4px solid #30363d;border-top-color:#58a6ff;animation:pl-rot .8s linear infinite}',
-    '@keyframes pl-rot{to{transform:rotate(360deg)}}',
-    '@media (prefers-reduced-motion: reduce){#portal-loading .pl-spin{animation:none}}'
+    '@keyframes pl-rot{to{transform:rotate(360deg)}}'
   ].join('');
   var style = document.createElement('style');
   style.id = 'portal-bar-style';
@@ -165,4 +170,30 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+
+  /* Watchdog: если фреймворк всё же снёс наши узлы (поздняя гидратация/перерендер) —
+     возвращаем бар и лоадер на место в течение первой минуты. */
+  var watchdog = setInterval(function () {
+    if (!document.body) return;
+    if (!document.getElementById('portal-bar')) {
+      document.body.insertBefore(bar, document.body.firstChild);
+    }
+    if (!document.getElementById('portal-loading')) {
+      document.body.appendChild(loader);
+    }
+    if (!document.documentElement.classList.contains('portal-bar-on')) {
+      document.documentElement.classList.add('portal-bar-on');
+    }
+  }, 1500);
+  setTimeout(function () { clearInterval(watchdog); }, 60000);
+  } /* init */
+
+  if (document.readyState === 'complete') {
+    init();
+  } else {
+    window.addEventListener('load', function () { requestAnimationFrame(init); }, { once: true });
+    // Страховка: если load подозрительно долго не наступает, инициализируемся через 5 c.
+    setTimeout(function () { if (!document.getElementById('portal-bar')) init(); }, 5000);
+  }
 })();
+}
