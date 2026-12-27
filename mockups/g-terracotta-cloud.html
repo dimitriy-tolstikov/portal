@@ -223,10 +223,13 @@ a.ghlink:hover{border-bottom-color:var(--accent)}
 .story .chatline .b.from-client{align-self:flex-start}
 .story .chatline .b.from-op{align-self:flex-end}
 .story .flowline{grid-area:visual;margin-top:0;flex-direction:column;flex-wrap:nowrap}
+/* второй сценарий зеркально: схема слева, текст справа */
+.story:nth-of-type(2){grid-template-areas:"visual title" "visual text"}
 .story .flowline .step{flex:none;width:100%}
 .story .flowline .arr2{align-self:center;transform:rotate(90deg);padding:10px 0}
 @media(max-width:900px){
 .story{grid-template-columns:1fr;grid-template-areas:"title" "visual" "text";row-gap:18px}
+.story:nth-of-type(2){grid-template-areas:"title" "visual" "text"}
 }
 </style>
 </head><body>
