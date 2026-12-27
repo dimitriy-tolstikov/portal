@@ -19,3 +19,12 @@ updates:
         update-types:
           - minor
           - patch
+  # Базовые образы: корневой лендинг (nginx-unprivileged) и modules/auth (python).
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /modules/auth
+    schedule:
+      interval: weekly

@@ -47,7 +47,7 @@ services:
       - traefik.http.routers.portal.rule=Host(`portal.${DOMAIN:?set DOMAIN in .env}`)
       - traefik.http.routers.portal.entrypoints=websecure
       - traefik.http.routers.portal.tls.certresolver=letsencrypt
-      - traefik.http.services.portal.loadbalancer.server.port=80
+      - traefik.http.services.portal.loadbalancer.server.port=8080
       # apex: голый домен и www — постоянный редирект на витрину portal. (отдельного лендинга на корне нет)
       - traefik.http.routers.apex.rule=Host(`${DOMAIN:?set DOMAIN in .env}`) || Host(`www.${DOMAIN:?set DOMAIN in .env}`)
       - traefik.http.routers.apex.entrypoints=websecure
@@ -63,7 +63,7 @@ services:
       - traefik.http.middlewares.sso.forwardauth.address=http://auth:8000/authz
       - traefik.http.middlewares.sso.forwardauth.authResponseHeaders=X-Auth-User-Id,X-Auth-User-Name,X-Auth-User-Email,X-Auth-Email
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
       interval: 15s
       timeout: 3s
       retries: 5

@@ -1,0 +1,14 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+mockups/
+modules/
+deploy/acme.json
+deploy/basicauth/
+docs/
+scripts/
+.pytest_cache/
+__pycache__/
+*.pyc

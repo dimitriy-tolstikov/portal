@@ -24,9 +24,6 @@ services:
 
   app:
     image: ghcr.io/dimitriy-tolstikov/taskmanager-app:demo
-    build:
-      context: .
-      dockerfile: Dockerfile
     entrypoint: ["node", "server.js"]
     restart: unless-stopped
     logging: *logging
@@ -55,9 +52,6 @@ services:
 
   worker:
     image: ghcr.io/dimitriy-tolstikov/taskmanager-worker:demo
-    build:
-      context: .
-      dockerfile: worker/Dockerfile
     restart: unless-stopped
     logging: *logging
     mem_limit: 256m

@@ -7,9 +7,6 @@ x-logging: &logging
 services:
   backend:
     image: ghcr.io/dimitriy-tolstikov/warehouse-backend:demo
-    build:
-      context: ./back
-      dockerfile: Dockerfile
     restart: unless-stopped
     logging: *logging
     mem_limit: 512m
@@ -28,9 +25,6 @@ services:
 
   frontend:
     image: ghcr.io/dimitriy-tolstikov/warehouse-frontend:demo
-    build:
-      context: ./front
-      dockerfile: Dockerfile
     restart: unless-stopped
     logging: *logging
     mem_limit: 96m
@@ -47,7 +41,7 @@ services:
       - traefik.http.routers.warehouse.rule=Host(`warehouse.${DOMAIN:?set DOMAIN}`)
       - traefik.http.routers.warehouse.entrypoints=websecure
       - traefik.http.routers.warehouse.tls.certresolver=letsencrypt
-      - traefik.http.services.warehouse.loadbalancer.server.port=80
+      - traefik.http.services.warehouse.loadbalancer.server.port=8080
     networks: [warehouse-net, edge]
 
 networks:

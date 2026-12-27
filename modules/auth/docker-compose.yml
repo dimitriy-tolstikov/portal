@@ -6,7 +6,6 @@ x-logging: &logging
 
 services:
   auth:
-    build: .
     image: ghcr.io/dimitriy-tolstikov/portal-auth:demo
     restart: unless-stopped
     logging: *logging

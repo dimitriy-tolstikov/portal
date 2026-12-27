@@ -7,7 +7,6 @@ x-logging: &logging
 services:
   seed:
     image: ghcr.io/dimitriy-tolstikov/assistent-inbox:demo
-    build: .
     command: python -m inbox_demo.seed
     restart: "no"
     logging: *logging
@@ -25,7 +24,6 @@ services:
 
   api:
     image: ghcr.io/dimitriy-tolstikov/assistent-inbox:demo
-    build: .
     restart: unless-stopped
     logging: *logging
     mem_limit: 256m
@@ -51,7 +49,6 @@ services:
 
   worker:
     image: ghcr.io/dimitriy-tolstikov/assistent-inbox:demo
-    build: .
     command: python -m inbox_demo.worker --interval 3
     restart: unless-stopped
     logging: *logging
