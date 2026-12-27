@@ -46,8 +46,14 @@ warehouse-backend/frontend, ai-support-backend/frontend, assistent-inbox) — **
 строкой в главный HTML/лейаут:
 
 ```html
-<script src="https://portal.tolstik.dev/portal-bar.js?v=1" data-portal-bar defer></script>
+<script src="https://portal.tolstik.dev/portal-bar.js?v=2" data-portal-bar defer></script>
 ```
+
+Нюанс по фреймворкам: бар инициализируется только после `window load` и ставит
+watchdog на самовосстановление узлов. Для Next.js tasks статичный скрипт в `<head>`
+вызывал hydration mismatch (#418) — React сносил узлы бара; там бар грузит клиентский
+`PortalBarLoader` (useEffect после маунта). В новый React/Next-модуль — тот же приём,
+не тег в head.
 
 - `data-user-mode="owner"` — для owner-only сервисов (warehouse, inbox): статичная
   подпись «Владелец» вместо гостя. По умолчанию (`guest`) бар тянет имя из
