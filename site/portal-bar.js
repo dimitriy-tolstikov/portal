@@ -1,6 +1,6 @@
 /* Portal bar: кнопка на портал, меню модулей, текущий пользователь, экран загрузки переходов.
    Канонический файл лежит на portal.* и подключается во все модули одной строкой:
-   <script src="https://portal.tolstik.dev/portal-bar.js?v=4" data-portal-bar defer></script>
+   <script src="https://portal.tolstik.dev/portal-bar.js" data-portal-bar defer></script>
    Режимы пользователя: data-user-mode="guest" (по умолчанию, тянет /me из auth) или "owner" (статичная подпись).
    Скрипт самодостаточен: свои стили и DOM, без внешних зависимостей. Если портал недоступен — просто не загружается.
    Инициализация — после window load: SPA (Next/React) при гидратации сносит чужие узлы,

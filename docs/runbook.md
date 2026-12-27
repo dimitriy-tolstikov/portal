@@ -46,7 +46,7 @@ warehouse-backend/frontend, ai-support-backend/frontend, assistent-inbox) — **
 строкой в главный HTML/лейаут:
 
 ```html
-<script src="https://portal.tolstik.dev/portal-bar.js?v=4" data-portal-bar defer></script>
+<script src="https://portal.tolstik.dev/portal-bar.js" data-portal-bar defer></script>
 ```
 
 Нюанс по фреймворкам: бар инициализируется только после `window load` и ставит
@@ -62,8 +62,10 @@ watchdog на самовосстановление узлов. Для Next.js ta
   нужна точечная компенсация (пример — inbox: `html.portal-bar-on .layout{height:calc(100dvh - 44px)}`).
 - Ссылки на соседние поддомены бар перехватывает сам: сразу экран загрузки
   + флаг в sessionStorage для целевого модуля. Карточки лендинга помечены `data-portal-nav`.
-- Версия в `?v=` — поднимать при изменении `portal-bar.js`. Новый модуль без этой
-  строки в прод не выводить.
+- Версионировать `?v=` не нужно: nginx отдаёт `portal-bar.js` с коротким
+  `Cache-Control: max-age=300`, дальше браузер ревалидирует по ETag (матчинг по пути
+  без query, поэтому и старый тег с `?v=` получит актуальный файл). Новый модуль
+  без подключения бара в прод не выводить.
 
 ## Деплой модуля
 
