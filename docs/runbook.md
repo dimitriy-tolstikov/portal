@@ -19,6 +19,25 @@ DNS на сервере нужен заранее: `portal.<DOMAIN>` (ACME хо�
 `curl -k --resolve portal.<DOMAIN>:443:127.0.0.1 https://portal.<DOMAIN>/healthz` —
 сертификат самоподписный временный, лендинг должен ответить `ok`.
 
+## GHCR-пакеты: только приватные
+
+Все пакеты `ghcr.io/dimitriy-tolstikov/*` (portal, portal-auth, taskmanager-app/worker,
+warehouse-backend/frontend, ai-support-backend/frontend, assistent-inbox) — **private**.
+Код репозиториев при этом публичный, это нормально: видимость пакета и репозитория независимы.
+
+Правила:
+
+1. Публичный пакет обратно приватным не сделать (one-way door в GitHub). Поэтому новый пакет
+   после первой публикации проверить: Package settings → видна ли настройка приватности.
+   Если пакет случайно стал публичным — удалить пакет (Danger Zone) и пересоздать,
+   перезапустив workflow; публичным не оставлять.
+2. Workflow пушат образы штатным `GITHUB_TOKEN` (permissions `packages: write` в workflow);
+   видимость пакетов workflow не меняет.
+3. Сервер тянет образы только после `docker login ghcr.io`: classic PAT со scope
+   `read:packages` от аккаунта-владельца, конфиг — `/root/.docker/config.json` (chmod 600).
+   PAT в git и в чаты не класть; ротация — раз в год или при подозрении на утечку
+   (создать новый, перелогиниться, старый отозвать).
+
 ## Деплой модуля
 
 ```bash
