@@ -98,7 +98,7 @@
 
 8. **SSO отсутствует**: oauth2-proxy требует OAuth-кред (client_id/secret GitHub/Google). До SSO support/inbox закрыты Traefik basic-auth (пароль — `/opt/portal/deploy/basicauth/password.txt` на сервере); tasks/warehouse — со своей авторизацией.
 9. **Демо-креды слабые и известные**: tasks `demo@example.com/demo12345` (публичный модуль, своя авторизация) — сменить/удалить перед публичным показом; warehouse admin-пароль сгенерирован и лежит только на сервере (`/opt/warehouse/ADMIN_PASSWORD.txt`).
-10. **Корень `tolstik.dev`**: A-запись ведёт на сервер, роутера нет (404 Traefik с дефолтным сертом). Нужен редирект на `portal.` или лендинг на корне — решение владельца.
+10. **Корень `tolstik.dev`** — решено владельцем 2026-12-27: отдельного лендинга на корне нет (витрина одна, на `portal.`), apex и `www.` редиректятся на неё 308-й через Traefik `apexredirect` (regex-middleware в лейблах portal-сервиса, путь и query сохраняются).
 11. **inbox**: легаси-API без авторизации за basic-auth — ок для демо; SQLite без WAL (ошибка `database is locked` под нагрузкой), harness_worker/opencode не входит.
 12. **support**: нет пользовательской авторизации (фиксированный DEMO_USER_ID), LLM в mock; реальный LLM — по ключу владельца.
 13. **TaskManager seed** не запускается в прод-образе (нет tsx/lib в runner) — демо-аккаунт создан регистрацией через API, без сид-контента.
