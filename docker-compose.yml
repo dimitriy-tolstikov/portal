@@ -52,7 +52,7 @@ services:
       - traefik.http.middlewares.demoauth.basicauth.usersfile=/etc/traefik/basicauth/users
       # sso: гостевая авторизация (modules/auth), заголовки пользователя — приложениям
       - traefik.http.middlewares.sso.forwardauth.address=http://auth:8000/authz
-      - traefik.http.middlewares.sso.forwardauth.authResponseHeaders=X-Auth-User-Id,X-Auth-User-Name,X-Auth-Email
+      - traefik.http.middlewares.sso.forwardauth.authResponseHeaders=X-Auth-User-Id,X-Auth-User-Name,X-Auth-User-Email,X-Auth-Email
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
       interval: 15s
