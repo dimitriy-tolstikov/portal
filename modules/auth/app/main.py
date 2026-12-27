@@ -7,10 +7,16 @@ Traefik forwardAuth дёргает /authz: валидная сессия -> 200 
 (скрипт scripts/cleanup-guests.sh на сервере), лимит числа гостей защищает БД от флуда.
 """
 import hashlib
+import hmac
+import html
+import json
+import logging
 import os
 import secrets
+import sys
 import time
 import uuid
+from datetime import datetime, timezone
 from urllib.parse import urlparse
 
 import psycopg
@@ -24,8 +30,46 @@ SESSION_DAYS = int(os.environ.get("SESSION_DAYS", "7"))
 MAX_GUESTS = int(os.environ.get("MAX_GUESTS", "500"))
 CREATE_PER_IP_PER_HOUR = int(os.environ.get("CREATE_PER_IP_PER_HOUR", "10"))
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
+AUTH_SIGNING_SECRET = os.environ.get("AUTH_SIGNING_SECRET", "")
+
+
+_AUTH_SIGNING_SECRET_IMPORTED = AUTH_SIGNING_SECRET
+
+
+def signing_secret() -> str:
+    # модуль-глобал (паттерн как ADMIN_TOKEN); если его не трогали после импорта —
+    # актуальный env (может быть задан/изменён после импорта)
+    if AUTH_SIGNING_SECRET != _AUTH_SIGNING_SECRET_IMPORTED:
+        return AUTH_SIGNING_SECRET
+    return os.environ.get("AUTH_SIGNING_SECRET", _AUTH_SIGNING_SECRET_IMPORTED)
+
+
+def sign_user_id(user_id: str) -> str:
+    return hmac.new(signing_secret().encode(), user_id.encode(), hashlib.sha256).hexdigest()
 
 app = FastAPI(title="portal guest auth")
+
+# --- Событийное логирование: одна JSON-строка в stdout на событие (без зависимостей).
+# Никогда не передаём сюда токены/куки/пароли/ADMIN_TOKEN — только id, ip и причины.
+logger = logging.getLogger("portal-auth")
+logger.setLevel(logging.INFO)
+if not logger.handlers:
+    _handler = logging.StreamHandler(sys.stdout)
+    _handler.setFormatter(logging.Formatter("%(message)s"))
+    logger.addHandler(_handler)
+
+
+def log_event(event: str, level: int = logging.INFO, **fields) -> None:
+    record = {
+        "ts": datetime.now(timezone.utc).isoformat(),
+        "level": logging.getLevelName(level),
+        "event": event,
+        **fields,
+    }
+    logger.log(level, json.dumps(record, ensure_ascii=False, default=str))
+
+
+
 
 # грубая in-memory защита от флуда созданием учёток (один инстанс сервиса)
 _create_log: dict[str, list[float]] = {}
@@ -39,13 +83,28 @@ def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+ALLOWED_RD_SUBDOMAINS = ("portal", "tasks", "support", "inbox", "warehouse", "auth")
+
+
 def safe_rd(raw: str | None) -> str:
-    """rd принимаем только для своих поддоменов, иначе tasks по умолчанию."""
+    """rd принимаем только по https с allowlist-хостов своих сервисов, иначе tasks по умолчанию."""
+    fallback = f"https://tasks.{COOKIE_DOMAIN}/"
     if not raw:
-        return f"https://tasks.{COOKIE_DOMAIN}/"
+        return fallback
     p = urlparse(raw)
-    if p.scheme not in ("http", "https") or not p.netloc.endswith(f".{COOKIE_DOMAIN}"):
-        return f"https://tasks.{COOKIE_DOMAIN}/"
+    if p.scheme != "https" or p.username or p.password:
+        return fallback
+    try:
+        port = p.port
+    except ValueError:
+        return fallback
+    if port is not None:
+        return fallback
+    allowed_hosts = {COOKIE_DOMAIN, f"www.{COOKIE_DOMAIN}"} | {
+        f"{sub}.{COOKIE_DOMAIN}" for sub in ALLOWED_RD_SUBDOMAINS
+    }
+    if (p.hostname or "") not in allowed_hosts:
+        return fallback
     return raw
 
 
@@ -91,9 +150,9 @@ small{{color:#9aa7b4}}</style></head>
 <body><div class="card">
 <h2>Демо-доступ без регистрации</h2>
 <p>Создадим гостевой аккаунт и изолированную песочницу: ваши задачи и диалоги не увидит никто другой.</p>
-<p><small>Песочница живёт {SESSION_DAYS} дн. без активности, затем удаляется автоматически.</small></p>
+<p><small>Песочница живёт {html.escape(str(SESSION_DAYS), quote=True)} дн. без активности, затем удаляется автоматически.</small></p>
 <form method="post" action="/login">
-<input type="hidden" name="rd" value="{target}">
+<input type="hidden" name="rd" value="{html.escape(target, quote=True)}">
 <button type="submit">Начать демо</button>
 </form></div></body></html>"""
 
@@ -104,6 +163,7 @@ async def login(req: Request):
     now = time.time()
     hits = [t for t in _create_log.get(ip, []) if now - t < 3600]
     if len(hits) >= CREATE_PER_IP_PER_HOUR:
+        log_event("rate_limited", client_ip=ip, limit=CREATE_PER_IP_PER_HOUR)
         return JSONResponse({"error": "too many creations, try later"}, status_code=429)
     form = await req.form()
     target = safe_rd(str(form.get("rd", "")))
@@ -114,6 +174,7 @@ async def login(req: Request):
     with db() as conn, conn.cursor() as cur:
         cur.execute("SELECT count(*) FROM guest_users")
         if cur.fetchone()[0] >= MAX_GUESTS:
+            log_event("login_denied", reason="demo_full", client_ip=ip)
             return JSONResponse({"error": "demo is full, try later"}, status_code=503)
         cur.execute("INSERT INTO guest_users (id, name) VALUES (%s, %s)", (str(user_id), name))
         cur.execute(
@@ -121,6 +182,8 @@ async def login(req: Request):
             (hash_token(token), str(user_id), SESSION_DAYS),
         )
     _create_log[ip] = hits + [now]
+    log_event("guest_created", user_id=str(user_id), user_name=name, client_ip=ip)
+    log_event("login", user_id=str(user_id), user_name=name, client_ip=ip)
     resp = RedirectResponse(target, status_code=303)
     resp.set_cookie(
         COOKIE_NAME, token, domain=f".{COOKIE_DOMAIN}", path="/",
@@ -144,6 +207,7 @@ def current_user(req: Request):
     """(id, name) гостя по куке сессии или None; заодно обновляет last_seen."""
     token = req.cookies.get(COOKIE_NAME)
     if not token:
+        log_event("authz_denied", reason="no_cookie", client_ip=client_ip(req))
         return None
     with db() as conn, conn.cursor() as cur:
         cur.execute("""
@@ -154,6 +218,10 @@ def current_user(req: Request):
         user = cur.fetchone()
         if user:
             cur.execute("UPDATE guest_users SET last_seen = now() WHERE id = %s", (str(user[0]),))
+    if not user:
+        # кука есть, но сессии нет/она протухла — один запрос не различает эти случаи;
+        # сам токен в лог не пишем.
+        log_event("authz_denied", reason="not_found_or_expired", client_ip=client_ip(req))
     return user
 
 
@@ -192,18 +260,24 @@ def authz(req: Request):
         uri = req.headers.get("x-forwarded-uri", "/")
         return RedirectResponse(f"https://auth.{COOKIE_DOMAIN}/login?rd={proto}://{host}{uri}", status_code=302)
     uid, name = str(user[0]), user[1]
-    return JSONResponse({"ok": True}, headers={
+    headers = {
         "X-Auth-User-Id": uid,
         "X-Auth-User-Name": name,
         "X-Auth-User-Email": f"{name}@guest.tolstik.dev",
         "X-Auth-Email": f"{name}@guest.tolstik.dev",
-    })
+    }
+    if signing_secret():
+        headers["X-Auth-Signature"] = sign_user_id(uid)
+    log_event("authz_ok", user_id=uid, user_name=name, client_ip=client_ip(req))
+    return JSONResponse({"ok": True}, headers=headers)
 
 
 @app.post("/admin/cleanup")
 def cleanup(req: Request, days: int = 7):
     """Удаляет гостей старше TTL дней без активности. Данные модулей чистятся cron-скриптом до вызова."""
     if not ADMIN_TOKEN or req.headers.get("x-admin-token") != ADMIN_TOKEN:
+        log_event("admin_cleanup_denied", reason="forbidden", client_ip=client_ip(req),
+                  token_present=bool(req.headers.get("x-admin-token")))
         return JSONResponse({"error": "forbidden"}, status_code=403)
     with db() as conn, conn.cursor() as cur:
         cur.execute("DELETE FROM guest_sessions WHERE expires_at <= now()")
@@ -212,4 +286,5 @@ def cleanup(req: Request, days: int = 7):
             (days,),
         )
         removed = cur.fetchall()
+    log_event("guest_cleanup", removed_count=len(removed), days=days, client_ip=client_ip(req))
     return {"removed": [{"id": str(i), "name": n} for i, n in removed]}
