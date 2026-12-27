@@ -29,11 +29,11 @@ window.__portalBarLoaded = true;
 
   var MODULES = [
     { sub: 'portal',    name: 'Портал',       path: '/' },
-    { sub: 'tasks',     name: 'TaskManager',  path: '/api/auth/guest' },
-    { sub: 'support',   name: 'AI-поддержка', path: '/' },
-    { sub: 'inbox',     name: 'Messenger',    path: '/' },
+    { sub: 'tasks',     name: 'Задачи',       path: '/api/auth/guest' },
+    { sub: 'support',   name: 'Поддержка',    path: '/' },
+    { sub: 'inbox',     name: 'Сообщения',    path: '/' },
     { sub: 'warehouse', name: 'Склад',        path: '/' },
-    { sub: 'crm',       name: 'CRM',          path: '/' },
+    { sub: 'crm',       name: 'Клиенты',      path: '/' },
     { sub: 'billing',   name: 'Оплата',       path: '/' }
   ];
   function urlOf(m) { return 'https://' + m.sub + '.' + base + m.path; }

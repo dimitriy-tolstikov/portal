@@ -4,15 +4,28 @@
 
 ## Первый деплой на чистый сервер (Ubuntu 24.04)
 
-```bash
-# Docker + фаервол: наружу только SSH и Traefik 80/443
-sudo apt update && sudo apt install -y docker.io docker-compose-v2 ufw
-sudo ufw allow 22/tcp && sudo ufw allow 80/tcp && sudo ufw allow 443/tcp && sudo ufw enable
+Полный развёртывание одной командой — `scripts/bootstrap.sh`: хост (docker/ufw,
+если нет), генерация всех секретов в корневой `.env` и `modules/<m>/.env`
+(идемпотентно, существующие не перегенерируются), ядро, провижининг БД всех
+волн, деплой модулей из GHCR, seed, smoke поддоменов. Предусловия: DNS
+`*.​<DOMAIN>` на этот сервер (ACME по HTTP-01), GHCR PAT (read:packages) в
+`GHCR_TOKEN`, для support — каталог миграций `db/` из ai-support-agent
+(`SUPPORT_DB_DIR=...`, без него support пропускается с предупреждением).
+Скрипт рассчитан на тот же домен `tolstik.dev`; на новом домене сначала
+параметризовать `COOKIE_DOMAIN`/email в `modules/auth`.
 
+```bash
 git clone <repo-url> portal && cd portal
-cp .env.example .env && chmod 600 .env   # DOMAIN, ACME_EMAIL, POSTGRES_PASSWORD
-./scripts/deploy.sh
+sudo DOMAIN=tolstik.dev ACME_EMAIL=admin@tolstik.dev GHCR_TOKEN=ghp_xxx \
+  ./scripts/bootstrap.sh
+# SKIP_HOST=1 — без установки docker/ufw; SKIP_SEED=1 — без демо-данных;
+# BOOTSTRAP_DRY_RUN=1 — только генерация env и план, без docker
 ```
+
+Ручной вариант коротко — Docker + фаервол (наружу только SSH и Traefik
+80/443), `cp .env.example .env && chmod 600 .env`, `./scripts/deploy.sh`;
+но провижининг БД волны 1, env модулей и миграции support при этом
+придётся делать вручную, поэтому предпочтителен bootstrap.
 
 DNS на сервере нужен заранее: `portal.<DOMAIN>` (ACME ходит по HTTP-01 на порт 80).
 Локальная проверка без домена: в `.env` любой `DOMAIN`, затем

@@ -2,7 +2,7 @@
 <html lang="ru" id="top"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Портал проектов — tolstik.dev</title>
-<meta name="description" content="Четыре моих проекта на одном сервере: задачи, поддержка клиентов, мессенджер и склад. Характеристики, демо и как устроено.">
+<meta name="description" content="Четыре моих проекта на одном сервере: задачи, поддержка клиентов, сообщения и склад. Характеристики, демо и как устроено.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239a3b12'/%3E%3Cpath d='M9 9h14v4.5h-5V23h-4v-9.5H9z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/style.css?v=3">
 </head><body><div class="util"><div class="wrap util-in">
@@ -24,7 +24,7 @@ tolstik.dev</a>
 </header>
 <p class="crumb"><a href="#top">Главная</a> &rarr; Портал проектов</p>
 <div class="hero-title">
-<h1 class="rise">Мои проекты: задачи, поддержка, мессенджер и склад</h1>
+<h1 class="rise">Мои проекты: задачи, поддержка, сообщения и склад</h1>
 <p class="sub">Каждый проект — отдельная программа со своим адресом, но живут они на одном сервере.
 Откройте демо любого — устанавливать ничего не нужно: <a href="#plans">смотреть проекты</a></p>
 </div>
@@ -52,22 +52,22 @@ tolstik.dev</a>
 <p style="font-size:17px;color:var(--muted);margin:10px 0 0">Бежевый фон карточки — у проекта открыты исходники. Белая карточка — закрытое демо.</p>
 <div class="plans-grid">
 <div class="plans-side" id="planCards">
-<article class="plan tinted sel" data-type="open" data-name="TaskManager" data-gh="https://github.com/dimitriy-tolstikov/TaskManager" data-host="tasks.tolstik.dev" data-stack="Next.js + Prisma + PostgreSQL" data-status="доступен" data-url="https://tasks.tolstik.dev/api/auth/guest" tabindex="0">
-<div class="p-head"><h3>TaskManager</h3><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="5" width="30" height="30"/><path d="M12 21l6 6 11-13"/></svg></div>
+<article class="plan tinted sel" data-type="open" data-name="Задачи" data-gh="https://github.com/dimitriy-tolstikov/TaskManager" data-host="tasks.tolstik.dev" data-stack="Next.js + Prisma + PostgreSQL" data-status="доступен" data-url="https://tasks.tolstik.dev/api/auth/guest" tabindex="0">
+<div class="p-head"><h3>Задачи</h3><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="5" width="30" height="30"/><path d="M12 21l6 6 11-13"/></svg></div>
 <p class="stack">Next.js + Prisma + PostgreSQL</p>
 <p>Задачи, проекты и воркеры: полный цикл от инбокса до выполнения.</p>
 <p class="status">tasks.tolstik.dev · <span class="dot">●</span> доступен · исходники открыты</p>
 <div class="p-actions"><span class="go">Выбрать</span><a class="ghlink" href="https://github.com/dimitriy-tolstikov/TaskManager" target="_blank" rel="noopener">GitHub&nbsp;&#8599;</a></div>
 </article>
-<article class="plan" data-type="demo" data-name="AI-поддержка" data-host="support.tolstik.dev" data-stack="FastAPI + PostgreSQL (RLS) + SSE" data-status="доступен" data-url="https://support.tolstik.dev/" tabindex="0">
-<div class="p-head"><h3>AI-поддержка</h3><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 4h28v24H19l-8 7v-7H6z"/><path d="M12 13.5h16M12 20h11"/></svg></div>
+<article class="plan" data-type="demo" data-name="Поддержка" data-host="support.tolstik.dev" data-stack="FastAPI + PostgreSQL (RLS) + SSE" data-status="доступен" data-url="https://support.tolstik.dev/" tabindex="0">
+<div class="p-head"><h3>Поддержка</h3><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 4h28v24H19l-8 7v-7H6z"/><path d="M12 13.5h16M12 20h11"/></svg></div>
 <p class="stack">FastAPI + PostgreSQL (RLS) + SSE</p>
 <p>Текстовый агент поддержки: ответы из базы знаний, поток SSE.</p>
 <p class="status">support.tolstik.dev · <span class="dot">●</span> доступен · исходники закрыты, демо доступно</p>
 <span class="go">Выбрать</span>
 </article>
-<article class="plan tinted" data-type="open" data-name="Messenger" data-gh="https://github.com/dimitriy-tolstikov/messenger-inbox-llm-demo" data-host="inbox.tolstik.dev" data-stack="FastAPI + SQLite + воркер" data-status="доступен" data-url="https://inbox.tolstik.dev/" tabindex="0">
-<div class="p-head"><h3>Messenger</h3><svg class="glyph" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="4" y="5" width="36" height="23"/><path d="M5 6.5L22 19l17-12.5"/></svg></div>
+<article class="plan tinted" data-type="open" data-name="Сообщения" data-gh="https://github.com/dimitriy-tolstikov/messenger-inbox-llm-demo" data-host="inbox.tolstik.dev" data-stack="FastAPI + SQLite + воркер" data-status="доступен" data-url="https://inbox.tolstik.dev/" tabindex="0">
+<div class="p-head"><h3>Сообщения</h3><svg class="glyph" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="4" y="5" width="36" height="23"/><path d="M5 6.5L22 19l17-12.5"/></svg></div>
 <p class="stack">FastAPI + SQLite + воркер</p>
 <p>Сообщения из мессенджеров с LLM-подсказками для оператора.</p>
 <p class="status">inbox.tolstik.dev · <span class="dot">●</span> доступен · исходники открыты</p>
@@ -80,14 +80,14 @@ tolstik.dev</a>
 <p class="status">warehouse.tolstik.dev · <span class="dot">●</span> доступен · исходники открыты</p>
 <div class="p-actions"><span class="go">Выбрать</span><a class="ghlink" href="https://github.com/dimitriy-tolstikov/WarehouseSystem" target="_blank" rel="noopener">GitHub&nbsp;&#8599;</a></div>
 </article>
-<article class="plan tinted" data-type="demo" data-name="CrmSystem (CRM)" data-host="crm.tolstik.dev" data-stack="FastAPI + PostgreSQL" data-status="доступен" data-url="https://crm.tolstik.dev/" tabindex="0">
-<div class="p-head"><h3>CRM</h3><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="17" cy="15" r="7"/><path d="M5 36c2.5-7 7-10 12-10s9.5 3 12 10M29 8a7 7 0 1 1 4 12"/></svg></div>
+<article class="plan tinted" data-type="demo" data-name="Клиенты" data-host="crm.tolstik.dev" data-stack="FastAPI + PostgreSQL" data-status="доступен" data-url="https://crm.tolstik.dev/" tabindex="0">
+<div class="p-head"><h3>Клиенты</h3><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="17" cy="15" r="7"/><path d="M5 36c2.5-7 7-10 12-10s9.5 3 12 10M29 8a7 7 0 1 1 4 12"/></svg></div>
 <p class="stack">FastAPI + PostgreSQL</p>
 <p>Карточка клиента: обращения, задачи, отгрузки и счета в одном месте.</p>
 <p class="status">crm.tolstik.dev · <span class="dot">●</span> доступен · исходники закрыты, демо доступно</p>
 <span class="go">Выбрать</span>
 </article>
-<article class="plan tinted" data-type="demo" data-name="BillingSystem (Оплата)" data-host="billing.tolstik.dev" data-stack="FastAPI + PostgreSQL" data-status="доступен" data-url="https://billing.tolstik.dev/" tabindex="0">
+<article class="plan tinted" data-type="demo" data-name="Оплата" data-host="billing.tolstik.dev" data-stack="FastAPI + PostgreSQL" data-status="доступен" data-url="https://billing.tolstik.dev/" tabindex="0">
 <div class="p-head"><h3>Оплата</h3><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="4" y="8" width="32" height="24" rx="3"/><path d="M4 16h32M9 26h6"/></svg></div>
 <p class="stack">FastAPI + PostgreSQL</p>
 <p>Счета и демо-оплата: отгрузка и закрытие задачи — только после оплаты.</p>
@@ -98,7 +98,7 @@ tolstik.dev</a>
 <aside class="config" aria-live="polite">
 <div class="c-head">ВЫБРАННЫЙ ПРОЕКТ</div>
 <div class="c-body">
-<div class="c-row"><b>Проект</b><span id="cfgName">TaskManager</span></div>
+<div class="c-row"><b>Проект</b><span id="cfgName">Задачи</span></div>
 <div class="c-row"><b>Адрес</b><span id="cfgHost">tasks.tolstik.dev</span></div>
 <div class="c-row"><b>Стек</b><span id="cfgStack">Next.js + Prisma + PostgreSQL</span></div>
 <div class="c-row"><b>Статус</b><span id="cfgStatus">доступен</span></div>
@@ -117,7 +117,7 @@ tolstik.dev</a>
 <li>Каждый проект — <b>свой поддомен</b> tolstik.dev</li>
 <li><b>HTTPS</b> на всех адресах, сертификаты Let's Encrypt</li>
 <li>Порты приложений <b>наружу не открыты</b> — только 80/443</li>
-<li><b>PostgreSQL 16</b> у трёх модулей, SQLite у Messenger</li>
+<li><b>PostgreSQL 16</b> у трёх модулей, SQLite у модуля «Сообщения»</li>
 <li>Исходники трёх проектов <b>открыты</b> — смотреть код можно</li>
 </ul>
 <div class="stackcloud">
@@ -138,9 +138,9 @@ tolstik.dev</a>
 <div class="chatline" aria-hidden="true">
 <div class="b from-client">Клиент пишет в мессенджер</div>
 <div class="arr" aria-hidden="true">↓</div>
-<div class="b from-op">Оператор видит подсказку и заводит задачу в TaskManager</div>
+<div class="b from-op">Оператор видит подсказку и заводит задачу в «Задачи»</div>
 </div>
-<p>Сообщения с подсказками собирает «Messenger», а задачи живут в «TaskManager» — от обращения до выполнения.</p>
+<p>Сообщения с подсказками — это «Сообщения», задачи — «Задачи»: от обращения до выполнения.</p>
 </div>
 <div class="story">
 <h3>Вопрос получает ответ из базы знаний <span class="ex">пример</span></h3>
@@ -151,7 +151,7 @@ tolstik.dev</a>
 <div class="arr2" aria-hidden="true">→</div>
 <div class="step"><b>Ответ</b>со ссылкой на <span class="src">документ-источник</span></div>
 </div>
-<p>Это «AI-поддержка»: текстовый агент отвечает потоком и показывает, откуда взял ответ.</p>
+<p>Это «Поддержка»: текстовый агент отвечает потоком и показывает, откуда взял ответ.</p>
 </div>
 <p class="footnote">Сценарии выше — примеры связок на пальцах: автоматических «сообщение → задача» и «ответ со ссылкой на документ» между модулями пока нет. А вот гейты оплаты и проверка клиента в CRM между модулями уже работают по-настоящему — см. раздел «Интеграции» ниже.</p>
 </section>
@@ -162,7 +162,7 @@ tolstik.dev</a>
 <figure class="diagram-card">
 <svg class="diagram" viewBox="0 0 1120 560" role="img" aria-labelledby="diagramTitle diagramDesc">
 <title id="diagramTitle">Схема интеграций между сервисами портала</title>
-<desc id="diagramDesc">Сервисы портала: гостевая SSO Auth передаёт подписанный заголовок гостя в поддержку, CRM и биллинг. BillingSystem проверяет клиента в CrmSystem по REST. TaskManager и Warehouse проверяют оплату в BillingSystem: задачу можно закрыть, а отгрузку утвердить только после оплаты привязанного счёта. CrmSystem ссылается на счёт биллинга прямой ссылкой. Messenger и поддержка принимают входящие webhook'и с секретом.</desc>
+<desc id="diagramDesc">Сервисы портала: гостевая SSO Auth передаёт подписанный заголовок гостя в Поддержку, Клиентов и Оплату. Оплата проверяет клиента в Клиентах по REST. Задачи и Склад проверяют оплату в Оплате: задачу можно закрыть, а отгрузку утвердить только после оплаты привязанного счёта. Клиенты ссылаются на счёт Оплаты прямой ссылкой. Сообщения и Поддержка принимают входящие webhook'и с секретом.</desc>
 <defs>
 <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a3b12"/></marker>
 <marker id="arwG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a7763"/></marker>
@@ -192,12 +192,12 @@ tolstik.dev</a>
 <text class="lbl" x="10" y="162">webhook + секрет</text>
 <!-- узлы -->
 <g class="node"><rect x="400" y="24" width="300" height="64" rx="14"/><text class="nt" x="550" y="52" text-anchor="middle">Auth · гостевая SSO</text><text class="ns" x="550" y="74" text-anchor="middle">auth.tolstik.dev · подпись HMAC</text></g>
-<g class="node"><rect x="40" y="170" width="300" height="64" rx="14"/><text class="nt" x="190" y="198" text-anchor="middle">Messenger · inbox</text><text class="ns" x="190" y="220" text-anchor="middle">сообщения · LLM-подсказки</text></g>
-<g class="node"><rect x="400" y="170" width="300" height="64" rx="14"/><text class="nt" x="550" y="198" text-anchor="middle">AI-поддержка · support</text><text class="ns" x="550" y="220" text-anchor="middle">ответы клиенту · поток SSE</text></g>
-<g class="node"><rect x="760" y="170" width="300" height="64" rx="14"/><text class="nt" x="910" y="198" text-anchor="middle">TaskManager · tasks</text><text class="ns" x="910" y="220" text-anchor="middle">задачи, проекты, воркеры</text></g>
+<g class="node"><rect x="40" y="170" width="300" height="64" rx="14"/><text class="nt" x="190" y="198" text-anchor="middle">Сообщения · inbox</text><text class="ns" x="190" y="220" text-anchor="middle">сообщения · LLM-подсказки</text></g>
+<g class="node"><rect x="400" y="170" width="300" height="64" rx="14"/><text class="nt" x="550" y="198" text-anchor="middle">Поддержка · support</text><text class="ns" x="550" y="220" text-anchor="middle">ответы клиенту · поток SSE</text></g>
+<g class="node"><rect x="760" y="170" width="300" height="64" rx="14"/><text class="nt" x="910" y="198" text-anchor="middle">Задачи · tasks</text><text class="ns" x="910" y="220" text-anchor="middle">задачи, проекты, воркеры</text></g>
 <g class="node"><rect x="40" y="320" width="300" height="64" rx="14"/><text class="nt" x="190" y="348" text-anchor="middle">Warehouse · warehouse</text><text class="ns" x="190" y="370" text-anchor="middle">товары и отгрузки Shipment</text></g>
-<g class="node"><rect x="400" y="320" width="300" height="64" rx="14"/><text class="nt" x="550" y="348" text-anchor="middle">CrmSystem · crm</text><text class="ns" x="550" y="370" text-anchor="middle">карточки клиентов · ссылки</text></g>
-<g class="node"><rect x="760" y="320" width="300" height="64" rx="14"/><text class="nt" x="910" y="348" text-anchor="middle">BillingSystem · billing</text><text class="ns" x="910" y="370" text-anchor="middle">счета · mock-оплата</text></g>
+<g class="node"><rect x="400" y="320" width="300" height="64" rx="14"/><text class="nt" x="550" y="348" text-anchor="middle">Клиенты · crm</text><text class="ns" x="550" y="370" text-anchor="middle">карточки клиентов · ссылки</text></g>
+<g class="node"><rect x="760" y="320" width="300" height="64" rx="14"/><text class="nt" x="910" y="348" text-anchor="middle">Оплата · billing</text><text class="ns" x="910" y="370" text-anchor="middle">счета · mock-оплата</text></g>
 <g class="node"><rect x="40" y="470" width="300" height="64" rx="14"/><text class="nt" x="190" y="498" text-anchor="middle">Портал · portal</text><text class="ns" x="190" y="520" text-anchor="middle">витрина · ссылки на сервисы</text></g>
 </svg>
 <figcaption>
@@ -206,11 +206,11 @@ tolstik.dev</a>
 </figure>
 <div class="table-scroll"><table class="links-table">
 <tr><th>Связь</th><th>Как устроена</th><th>Зачем</th></tr>
-<tr><td><b>Auth → Support, CrmSystem, BillingSystem</b></td><td>Заголовок гостя `X-Auth-User-Id` с HMAC-подписью (приходит через gateway)</td><td>Каждый гость видит только свои данные; неподписанным вызовам не доверяют</td></tr>
-<tr><td><b>BillingSystem → CrmSystem</b></td><td>REST GET клиента с тем же гостем и подписью, fail-closed</td><td>Счёт нельзя выставить несуществующему клиенту</td></tr>
-<tr><td><b>TaskManager / Warehouse → BillingSystem</b></td><td>REST GET статуса счёта по сервисному токену; счёт обязан быть привязан к конкретной задаче/отгрузке</td><td>Задача закрывается в DONE, а отгрузка апрувится, только после оплаты</td></tr>
-<tr><td><b>CrmSystem → BillingSystem и остальные</b></td><td>Ссылки по ID и deep-link'и, без копирования данных</td><td>Карточка клиента: обращение, задача, отгрузка и счёт в одном месте</td></tr>
-<tr><td><b>Messenger / Support</b></td><td>Входящие webhook'и с секретом</td><td>Обращения из мессенджеров попадают оператору, а не наружу</td></tr>
+<tr><td><b>Auth → Поддержка, Клиенты, Оплата</b></td><td>Заголовок гостя `X-Auth-User-Id` с HMAC-подписью (приходит через gateway)</td><td>Каждый гость видит только свои данные; неподписанным вызовам не доверяют</td></tr>
+<tr><td><b>Оплата → Клиенты</b></td><td>REST GET клиента с тем же гостем и подписью, fail-closed</td><td>Счёт нельзя выставить несуществующему клиенту</td></tr>
+<tr><td><b>Задачи / Склад → Оплата</b></td><td>REST GET статуса счёта по сервисному токену; счёт обязан быть привязан к конкретной задаче/отгрузке</td><td>Задача закрывается в DONE, а отгрузка апрувится, только после оплаты</td></tr>
+<tr><td><b>Клиенты → Оплата и остальные</b></td><td>Ссылки по ID и deep-link'и, без копирования данных</td><td>Карточка клиента: обращение, задача, отгрузка и счёт в одном месте</td></tr>
+<tr><td><b>Сообщения / Поддержка</b></td><td>Входящие webhook'и с секретом</td><td>Обращения из мессенджеров попадают оператору, а не наружу</td></tr>
 <tr><td><b>Портал → все сервисы</b></td><td>Ссылки и карточки витрины</td><td>Единая точка входа в демо</td></tr>
 </table></div>
 <p class="footnote">Гейты устроены fail-closed: если Billing недоступен или счёт не оплачен, отгрузка и закрытие задачи не проходят. Документ без указанного счёта гейтом не затрагивается (legacy-режим для старых данных).</p>
@@ -265,8 +265,8 @@ tolstik.dev</a>
 <p>Traefik на портах 80/443 (Let's Encrypt) раздаёт поддомены
 <i>tasks / support / inbox / warehouse</i>.tolstik.dev. Дальше у каждого проекта —
 свой контейнер внутри серверных сетей, порты приложений наружу не публикуются.
-PostgreSQL 16 — общий, с отдельной базой на проект (TaskManager, поддержка, склад);
-у Messenger вместо него локальный SQLite-файл.</p>
+PostgreSQL 16 — общий, с отдельной базой на проект (Задачи, Поддержка, Склад);
+у «Сообщений» вместо него локальный SQLite-файл.</p>
 </details>
 <details>
 <summary>А как с авторизацией?</summary>
@@ -301,9 +301,9 @@ PostgreSQL 16 — общий, с отдельной базой на проект
 <footer class="foot-solid">
 <div class="wrap foot-cols">
 <div><h3>Проекты</h3>
-<a href="https://tasks.tolstik.dev/api/auth/guest">TaskManager — tasks.tolstik.dev</a>
-<a href="https://support.tolstik.dev/">AI-поддержка — support.tolstik.dev</a>
-<a href="https://inbox.tolstik.dev/">Messenger — inbox.tolstik.dev</a>
+<a href="https://tasks.tolstik.dev/api/auth/guest">Задачи — tasks.tolstik.dev</a>
+<a href="https://support.tolstik.dev/">Поддержка — support.tolstik.dev</a>
+<a href="https://inbox.tolstik.dev/">Сообщения — inbox.tolstik.dev</a>
 <a href="https://warehouse.tolstik.dev/">Склад — warehouse.tolstik.dev</a>
 </div>
 <div><h3>Разделы</h3>

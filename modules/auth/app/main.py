@@ -83,7 +83,7 @@ def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-ALLOWED_RD_SUBDOMAINS = ("portal", "tasks", "support", "inbox", "warehouse", "auth")
+ALLOWED_RD_SUBDOMAINS = ("portal", "tasks", "support", "inbox", "warehouse", "crm", "billing", "auth")
 
 
 def safe_rd(raw: str | None) -> str:

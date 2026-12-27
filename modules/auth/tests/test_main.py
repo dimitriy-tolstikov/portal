@@ -42,7 +42,11 @@ def test_hash_token_deterministic_and_distinct():
 def test_safe_rd_allows_own_subdomain():
     url = f"https://support.{main.COOKIE_DOMAIN}/chat?x=1"
     assert main.safe_rd(url) == url
-    for sub in ("portal", "tasks", "support", "inbox", "warehouse", "auth"):
+    # полный список поддоменов портала: новый модуль обязан попасть сюда осознанно
+    assert set(main.ALLOWED_RD_SUBDOMAINS) == {
+        "portal", "tasks", "support", "inbox", "warehouse", "crm", "billing", "auth",
+    }
+    for sub in main.ALLOWED_RD_SUBDOMAINS:
         allowed = f"https://{sub}.{main.COOKIE_DOMAIN}/app?x=1"
         assert main.safe_rd(allowed) == allowed
     valid = f"https://tasks.{main.COOKIE_DOMAIN}/projects/1?tab=done"

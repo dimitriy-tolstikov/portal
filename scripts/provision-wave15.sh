@@ -21,8 +21,8 @@ pw_from() { # pw_from <envfile> <var> — значение VAR из env-файл
   printf '%s' "$current"
 }
 
-CRM_PW=$(pw_from /opt/crm/.env CRM_DB_PASSWORD)
-BILLING_PW=$(pw_from /opt/billing/.env BILLING_DB_PASSWORD)
+CRM_PW=$(pw_from modules/crm/.env CRM_DB_PASSWORD || pw_from /opt/crm/.env CRM_DB_PASSWORD)
+BILLING_PW=$(pw_from modules/billing/.env BILLING_DB_PASSWORD || pw_from /opt/billing/.env BILLING_DB_PASSWORD)
 
 provision() { # provision <db> <user> <password>
   local db="$1" user="$2" pw="$3"

@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Редизайн всех систем портала в стиле лендинга — tolstik.dev</title>
+<meta name="description" content="Единая дизайн-система портала на базе лендинга: терракотовая палитра, portal-bar, app-шапка и экраны portal, auth, tasks, support, inbox, warehouse, crm, billing.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239a3b12'/%3E%3Cpath d='M9 9h14v4.5h-5V23h-4v-9.5H9z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+/* ===== Токены: дословно :root лендинга (site/style.css) + 3 семантических из той же гаммы ===== */
+:root{
+  --bg:#fffaf4; --soft:#f7ead9; --accent-soft:#fae8d8;
+  --ink:#2b1d13; --muted:#6d5b4a; --line:#ead9c3;
+  --accent:#9a3b12; --accent-dark:#7c2e0d; --accent-deep:#5f2410;
+  --cta:#e8710a; --on-accent:#fff; --on-dark:#fdeeda; --on-dark-soft:#ffc79b;
+  --ok:#3f7a34; --ok-bg:#e7f0dd; --warn:#ffd166; --warn-ink:#7a3410;
+  --danger:#a81e3c; --danger-bg:#fbe3e6;
+  --r-sm:8px; --r-md:16px; --r-card:22px; --r-lg:26px; --r-pill:999px;
+  --sh-sm:0 8px 20px rgba(95,36,16,.07);
+  --sh-md:0 12px 32px rgba(95,36,16,.08);
+  --sh-lg:0 18px 40px rgba(95,36,16,.14);
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);padding-top:44px}
+a{color:var(--accent)} a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+h1,h2,h3{line-height:1.25}
+.muted{color:var(--muted)} .small{font-size:13px} .tiny{font-size:12px;color:var(--muted)}
+
+/* ===== portal-bar: как в site/portal-bar.js (44px, градиент, меню, пользователь) ===== */
+#portal-bar{position:fixed;inset:0 0 auto 0;height:44px;z-index:3000;display:flex;align-items:center;gap:10px;
+  padding:0 max(12px,calc((100% - 1140px)/2 + 24px));background:linear-gradient(90deg,#5f2410,#9a3b12);
+  border-bottom:1px solid #7c2e0d;color:#fdeeda;font-size:14px}
+#portal-bar a{color:#fdeeda;text-decoration:none}
+#portal-bar .pb-back{font-weight:650;color:#ffc79b;white-space:nowrap}
+.pb-menuwrap{position:relative}
+.pb-menubtn{background:rgba(255,250,244,.12);color:#fdeeda;border:1px solid rgba(253,238,218,.45);border-radius:8px;padding:5px 12px;font:inherit;cursor:pointer}
+.pb-menu{position:absolute;top:calc(100% + 8px);left:0;min-width:230px;display:none;background:#fffaf4;border:1px solid #ead9c3;border-radius:10px;padding:6px;box-shadow:0 12px 32px rgba(92,36,16,.35)}
+.pb-menu.open{display:block}
+.pb-menu a{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:7px;color:var(--ink)!important}
+.pb-menu a:hover{background:#fae8d8} .pb-menu a.pb-current{color:var(--accent)!important;font-weight:650;pointer-events:none}
+.pb-menu .pb-host{color:var(--muted);font-size:12px}
+.pb-spacer{flex:1}
+.pb-user{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.pb-dot{width:9px;height:9px;border-radius:50%;background:#8bd450;flex:none}
+.pb-user.is-guest .pb-dot{background:#ffd166} .pb-user a{color:#ffc79b!important}
+
+/* ===== Hero документа: тот же градиент и кривая, что на лендинге ===== */
+.hero{position:relative;color:#fff;overflow:hidden;background:linear-gradient(115deg,#5f2410 0%,#9a3b12 42%,#c65a25 74%,#e08a4c 100%)}
+.hero::before{content:"";position:absolute;right:-140px;top:-120px;width:520px;height:520px;border-radius:50%;border:56px solid rgba(255,255,255,.08)}
+.hero-in{position:relative;z-index:1;padding:34px 0 6px;text-align:center}
+.hero h1{font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-.015em;margin:10px auto 14px;max-width:880px}
+.hero .sub{color:rgba(255,255,255,.9);font-size:19px;max-width:740px;margin:0 auto 22px}
+.wordmark{font-weight:800;font-size:22px;color:#fff;text-decoration:none}
+.pills{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:6px 0 4px}
+.pills a{color:#fff;text-decoration:none;font-size:15px;font-weight:600;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:8px 16px;border-radius:var(--r-pill)}
+.pills a:hover{background:rgba(255,255,255,.32)}
+.curve{display:block;width:100%;height:56px;margin-bottom:-1px}.curve path{fill:var(--bg)}
+.hero-pad{height:72px}
+
+/* ===== Токены / палитра ===== */
+section{padding:56px 0 8px;scroll-margin-top:60px}
+section.dark-band{margin-top:64px;background:var(--soft);padding:56px 0 64px}
+h2.sec{font-size:30px;font-weight:750;text-align:center;margin:0 0 8px}
+.lead{color:var(--muted);max-width:700px;margin:0 auto 22px;text-align:center;font-size:16px}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.sw{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--sh-md);overflow:hidden}
+.sw i{display:block;height:56px}
+.sw .sw-b{padding:12px 16px}.sw b{display:block;font-size:14px}.sw code{font-size:13px;color:var(--accent-dark)}
+.sw span{display:block;color:var(--muted);font-size:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-md);padding:24px}
+.card.soft{background:var(--accent-soft)} .card.deep{background:var(--soft)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.note{font-size:14px;color:var(--muted);border-top:1px dotted var(--line);padding-top:12px;margin-top:18px;max-width:760px}
+.note.warn-note{border:1px solid #f0c9cf;background:var(--danger-bg);border-radius:var(--r-md);padding:12px 16px;color:#6d1f31}
+
+/* Компоненты системы */
+.btn{display:inline-block;border:0;cursor:pointer;text-decoration:none;font:650 15px var(--font);padding:10px 22px;border-radius:var(--r-pill);background:var(--accent);color:#fff;transition:background .25s,transform .25s}
+.btn:hover{background:var(--accent-dark);transform:translateY(-1px)}
+.btn.cta{background:var(--cta)} .btn.cta:hover{background:var(--accent-dark)}
+.btn.ghost{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+.btn.ghost:hover{background:var(--accent-soft)}
+.btn.small{padding:6px 14px;font-size:13px}
+.btn[disabled]{background:var(--soft);color:var(--muted);cursor:not-allowed;transform:none}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:3px 11px;border-radius:var(--r-pill);background:var(--soft);color:var(--warn-ink);border:1px solid var(--line)}
+.badge.ok{background:var(--ok-bg);color:var(--ok);border-color:#c4d8b2}
+.badge.accent{background:var(--accent-soft);color:var(--accent-dark);border-color:#f2cdb4}
+.badge.danger{background:var(--danger-bg);color:var(--danger);border-color:#f0c9cf}
+.badge.neutral{background:#fff;color:var(--muted)}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:var(--r-pill);padding:7px 16px;font-size:14px;font-weight:600;box-shadow:var(--sh-sm)}
+.field{display:block;width:100%;font:400 15px var(--font);color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 14px}
+.field:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(154,59,18,.15)}
+label.fl{display:block;font-size:13px;font-weight:650;color:var(--muted);margin:0 0 6px}
+table.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;color:var(--accent);font-weight:700;padding:10px 12px 10px 0;border-bottom:2px solid var(--accent);white-space:nowrap}
+.tbl td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:middle;color:var(--muted)}
+.tbl td b{color:var(--ink)}
+.kpi-num{font-size:30px;font-weight:800;color:var(--accent);line-height:1.1}
+.kpi-l{color:var(--muted);font-size:13px;font-weight:650}
+
+/* ===== Рамка прикладного экрана: app-header под portal-bar ===== */
+.app{margin-top:22px;background:var(--bg);border:1.5px solid var(--line);border-radius:28px;box-shadow:var(--sh-lg);overflow:hidden}
+.app-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--line);padding:14px 22px}
+.app-head .mod{font-weight:800;font-size:19px;color:var(--ink)} .app-head .mod span{color:var(--accent)}
+.app-nav{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.app-nav a{text-decoration:none;font-size:14px;font-weight:600;color:var(--muted);padding:7px 14px;border-radius:var(--r-pill);border:1px solid transparent}
+.app-nav a:hover{color:var(--accent-dark);background:var(--accent-soft)}
+.app-nav a.on{background:var(--accent);color:#fff}
+.app-body{display:grid;grid-template-columns:240px 1fr;gap:0;min-height:340px}
+.app-side{background:#fff;border-right:1px solid var(--line);padding:18px}
+.app-side h4{margin:14px 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.app-side h4:first-child{margin-top:0}
+.app-side a{display:flex;justify-content:space-between;gap:8px;text-decoration:none;color:var(--ink);padding:8px 10px;border-radius:10px;font-size:14px}
+.app-side a:hover{background:var(--accent-soft)} .app-side a.on{background:var(--accent-soft);color:var(--accent-dark);font-weight:700}
+.app-side a .n{color:var(--muted);font-size:12px}
+.app-main{padding:22px;min-width:0}
+.app-main h3.page{font-size:24px;font-weight:750;margin:0 0 4px}
+.crumb{font-size:13px;color:var(--warn-ink);margin:0 0 6px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 18px}
+.toolbar .sp{flex:1}
+.search{max-width:280px}
+.frame-label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:26px}
+.frame-label .host{font:650 13px ui-monospace,monospace;color:var(--accent-dark);background:var(--accent-soft);border:1px solid #f2cdb4;padding:4px 12px;border-radius:var(--r-pill)}
+.frame-label p{margin:0;color:var(--muted);font-size:14px}
+
+/* Чат (support / inbox) */
+.chat{display:flex;flex-direction:column;gap:10px;max-width:640px}
+.bubble{padding:12px 16px;font-size:15px;line-height:1.5;border:1px solid var(--line);background:#fff;border-radius:16px;border-bottom-left-radius:4px;width:fit-content;max-width:88%}
+.bubble.me{align-self:flex-end;background:var(--accent-soft);border-bottom-right-radius:4px;border-bottom-left-radius:16px}
+.bubble .src{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--accent-dark);background:#fff;border:1px solid #f2cdb4;border-radius:var(--r-pill);padding:3px 12px;text-decoration:none}
+.typing{display:inline-flex;gap:5px;padding:12px 16px;background:var(--accent-soft);border:1px solid var(--line);border-radius:16px;border-bottom-left-radius:4px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:ty 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes ty{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+.hint{border:1.5px dashed var(--accent);background:var(--accent-soft);border-radius:var(--r-md);padding:14px 16px;font-size:14px}
+.hint b{color:var(--accent-dark)}
+
+/* Стойка задач */
+.task{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;box-shadow:var(--sh-sm)}
+.task + .task{margin-top:10px}
+.gate{display:flex;gap:12px;align-items:flex-start;border-radius:var(--r-md);padding:14px 16px;font-size:14px;border:1px solid #f2cdb4;background:var(--accent-soft)}
+.gate.blocked{border-color:#f0c9cf;background:var(--danger-bg);color:#6d1f31}
+.gate.ok{border-color:#c4d8b2;background:var(--ok-bg);color:#2f5527}
+
+/* Лендинг-мини */
+.hero-mini{background:linear-gradient(115deg,#5f2410,#9a3b12 42%,#c65a25 74%,#e08a4c);color:#fff;text-align:center;padding:36px 24px 58px}
+.hero-mini h3{font-size:clamp(24px,3.4vw,38px);margin:8px auto;max-width:680px}
+.facts-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:-38px 16px 0;position:relative}
+.fact-mini{background:#fff;border-radius:var(--r-lg);box-shadow:var(--sh-lg);text-align:center;padding:18px 14px}
+.fact-mini .ico{background:var(--soft);border-radius:var(--r-md);padding:12px 0;color:var(--accent);font-size:22px;margin-bottom:10px}
+.fact-mini b{display:block;font-size:16px}.fact-mini span{font-size:13px;color:var(--muted)}
+.plan-mini{background:#fff;border:1.5px solid var(--line);border-radius:var(--r-lg);padding:20px;text-align:left}
+.plan-mini.tinted{background:var(--accent-soft)}
+.plan-mini h4{margin:0 0 2px;color:var(--accent);font-size:19px}
+.plan-mini p{margin:4px 0;color:var(--muted);font-size:14px}
+
+footer{background:linear-gradient(100deg,#7a3410,#c05a1e 55%,#a81e3c);color:#fff;margin-top:72px}
+.foot-in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center;padding:36px 0}
+.foot-in .statement{font-size:26px;font-weight:750;line-height:1.3}.foot-in .statement small{display:block;font-size:15px;font-weight:400;color:rgba(255,255,255,.85)}
+.footer-solid{background:#4a1e0c;color:#f3e2cf}
+.foot-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;padding:36px 0 26px}
+.foot-cols h3{color:#fff;font-size:16px;margin:0 0 10px}.foot-cols a{display:block;color:#f3e2cf;text-decoration:none;font-size:14px;margin-bottom:8px}
+.foot-cols a:hover{text-decoration:underline}.foot-cols p{color:#e8cdb2;font-size:14px;margin:0}
+.foot-bottom{border-top:1px solid rgba(255,255,255,.18);padding:14px 0 20px;font-size:14px;color:#e8cdb2;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+@media(max-width:900px){
+  .swatches{grid-template-columns:1fr 1fr}.grid2,.grid3{grid-template-columns:1fr}
+  .app-body{grid-template-columns:1fr}.app-side{border-right:0;border-bottom:1px solid var(--line)}
+  .facts-mini{grid-template-columns:1fr 1fr}.foot-cols{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){.swatches,.facts-mini,.foot-cols{grid-template-columns:1fr} .tbl-wrap{overflow-x:auto}}
+</style></head>
+<body>
+
+<!-- portal-bar: каноническая оболочка из site/portal-bar.js, здесь — статичная копия -->
+<header id="portal-bar">
+  <a class="pb-back" href="#portal">← Портал</a>
+  <span class="pb-menuwrap">
+    <button type="button" class="pb-menubtn" id="pbBtn" aria-haspopup="true" aria-expanded="false">Модули ▾</button>
+    <nav class="pb-menu" id="pbMenu" aria-label="Модули портала">
+      <a href="#portal">Портал <span class="pb-host">portal.tolstik.dev</span></a>
+      <a href="#tasks">Задачи <span class="pb-host">tasks.tolstik.dev</span></a>
+      <a href="#support">Поддержка <span class="pb-host">support.tolstik.dev</span></a>
+      <a href="#inbox">Сообщения <span class="pb-host">inbox.tolstik.dev</span></a>
+      <a href="#warehouse">Склад <span class="pb-host">warehouse.tolstik.dev</span></a>
+      <a href="#crm">Клиенты <span class="pb-host">crm.tolstik.dev</span></a>
+      <a href="#billing" class="pb-current">Оплата <span class="pb-host">billing.tolstik.dev</span></a>
+    </nav>
+  </span>
+  <span class="pb-spacer"></span>
+  <span class="pb-user"><span class="pb-dot"></span><span>guest-3f8a…c21e</span></span>
+</header>
+
+<div class="hero" id="top">
+  <div class="wrap hero-in">
+    <a class="wordmark" href="#top">tolstik.dev</a>
+    <h1>Редизайн всех систем — в стиле лендинга портала</h1>
+    <p class="sub">Единая оболочка и палитра для восьми поддоменов: portal-bar сверху, sticky app-шапка с пилюлями, контент в карточках 22–26px на тёплом фоне <code>#fffaf4</code>. Данные в прикладных экранах — иллюстративные; mock-метки сохранены там, где LLM и оплата пока демо.</p>
+    <nav class="pills" aria-label="Разделы мокапа">
+      <a href="#tokens">Токены</a><a href="#portal">Портал</a><a href="#auth">Auth</a><a href="#tasks">Задачи</a><a href="#support">Поддержка</a><a href="#inbox">Сообщения</a><a href="#warehouse">Склад</a><a href="#crm">Клиенты</a><a href="#billing">Оплата</a>
+    </nav>
+    <div class="hero-pad"></div>
+  </div>
+  <svg class="curve" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0,70 L0,44 C480,96 960,0 1440,38 L1440,70 Z"/></svg>
+</div>
+
+<main class="wrap">
+
+<!-- ================= ТОКЕНЫ ================= -->
+<section id="tokens">
+  <h2 class="sec">Дизайн-токены: лендинг как есть, плюс семантика</h2>
+  <p class="lead">Ядро — дословный <code>:root</code> из <code>site/style.css</code>. Добавляем только три семантических цвета из уже встречающейся гаммы портала и сводим десять теней лендинга к трём.</p>
+  <div class="swatches">
+    <div class="sw"><i style="background:#fffaf4;border-bottom:1px solid #ead9c3"></i><div class="sw-b"><b>--bg</b><code>#fffaf4</code><span>фон всех экранов</span></div></div>
+    <div class="sw"><i style="background:#f7ead9"></i><div class="sw-b"><b>--soft</b><code>#f7ead9</code><span>подложки, сайдбар</span></div></div>
+    <div class="sw"><i style="background:#fae8d8"></i><div class="sw-b"><b>--accent-soft</b><code>#fae8d8</code><span>tinted-карточки, бейдж issued</span></div></div>
+    <div class="sw"><i style="background:#2b1d13"></i><div class="sw-b"><b>--ink</b><code>#2b1d13</code><span>основной текст</span></div></div>
+    <div class="sw"><i style="background:#6d5b4a"></i><div class="sw-b"><b>--muted</b><code>#6d5b4a</code><span>вторичный текст</span></div></div>
+    <div class="sw"><i style="background:#ead9c3"></i><div class="sw-b"><b>--line</b><code>#ead9c3</code><span>бордеры</span></div></div>
+    <div class="sw"><i style="background:#9a3b12"></i><div class="sw-b"><b>--accent</b><code>#9a3b12</code><span>кнопки, ссылки, иконки</span></div></div>
+    <div class="sw"><i style="background:#7c2e0d"></i><div class="sw-b"><b>--accent-dark</b><code>#7c2e0d</code><span>hover, заголовки таблиц</span></div></div>
+    <div class="sw"><i style="background:linear-gradient(115deg,#5f2410,#9a3b12 42%,#c65a25,#e08a4c)"></i><div class="sw-b"><b>hero-градиент</b><code>#5f2410 → #e08a4c</code><span>portal-bar, лендинг, подвал</span></div></div>
+    <div class="sw"><i style="background:#e8710a"></i><div class="sw-b"><b>--cta</b><code>#e8710a</code><span>главное действие (кнопка конфигуратора)</span></div></div>
+    <div class="sw"><i style="background:#3f7a34"></i><div class="sw-b"><b>--ok</b><code>#3f7a34</code> / <code>#e7f0dd</code><span>new: paid, «Подписан»</span></div></div>
+    <div class="sw"><i style="background:#a81e3c"></i><div class="sw-b"><b>--danger</b><code>#a81e3c</code> / <code>#fbe3e6</code><span>new: ошибки гейтов и лимитов (из футер-градиента)</span></div></div>
+  </div>
+  <div class="grid3" style="margin-top:18px">
+    <div class="card"><h3 style="margin-top:0">Радиусы</h3><p class="muted" style="margin:0"><code>4</code> фокус · <code>8–10</code> контролы и меню бара · <code>16</code> строки/пузыри · <code>22–26</code> карточки · <code>28</code> секции · <code>999</code> пилюли и CTA. Для плотных сеток 26px избыточен — панели 16px.</p></div>
+    <div class="card"><h3 style="margin-top:0">Типографика</h3><p class="muted" style="margin:0">Шрифт везде системный. Лендинг — 19/1.65, h1 clamp 36–58. Прикладные экраны — app-шкала: body <b>15/1.5</b>, заголовок страницы <b>24/750</b>, таблицы 14, подписи 12–13, портал-бар 14.</p></div>
+    <div class="card"><h3 style="margin-top:0">Тени и движение</h3><p class="muted" style="margin:0">Tёплые, от <code>rgba(95,36,16,…)</code>: sm <code>.07</code> · md <code>.08</code> · lg <code>.14</code>; hover-подъём — только у интерактивных карточек. Фокус: <code>3px solid accent</code>. <code>prefers-reduced-motion</code> глушит всё, кроме спиннера бара.</p></div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h3 style="margin-top:0">Компоненты</h3>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <a class="btn" href="#billing">Основная кнопка</a>
+      <a class="btn cta" href="#billing">Главное действие · CTA</a>
+      <button class="btn ghost" type="button">Вторичная</button>
+      <button class="btn small" type="button">Малая</button>
+      <button class="btn small" disabled type="button">Недоступна (гейт)</button>
+      <span class="badge ok"><span class="dot"></span>paid</span>
+      <span class="badge accent">issued · ожидает оплаты</span>
+      <span class="badge neutral">Не подписан</span>
+      <span class="badge danger">Ошибка гейта</span>
+      <span class="chip">Next.js</span><span class="chip">FastAPI</span><span class="chip">.NET 9</span>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div><label class="fl" for="tokIn">Поле ввода</label><input class="field" id="tokIn" placeholder="Поиск или ввод…"></div>
+      <div><label class="fl" for="tokSel">Picker-select</label><select class="field" id="tokSel"><option>Клиент из CRM-picker</option><option>Счёт из billing-picker</option></select></div>
+    </div>
+  </div>
+  <p class="note">Оболочка единая: <b>portal-bar (44px, уже существует)</b> → sticky app-header с wordmark модуля и пилюлями → слева sidebar у списочных систем (CRM, billing, warehouse, inbox), сверху — у чатов и карточек. На ≤900px sidebar сворачивается в горизонтальные фильтры, на ≤640px — в одну колонку, как на лендинге.</p>
+</section>
+
+<!-- ================= PORTAL (лендинг) ================= -->
+<section id="portal">
+  <div class="frame-label"><span class="host">portal.tolstik.dev</span><p><b>Лендинг — эталон.</b> Меняется минимально: portal-bar становится его постоянной служебной полосой (прячем <code>.util</code>), в подвал добавляем CRM и billing.</p></div>
+  <div class="app">
+    <div class="hero-mini">
+      <span class="wordmark">tolstik.dev</span>
+      <h3>Мои проекты: задачи, поддержка, сообщения и склад</h3>
+      <p style="color:rgba(255,255,255,.88);margin:0 auto;max-width:620px">Каждый проект — отдельная программа со своим адресом, но живут они на одном сервере.</p>
+      <div class="pills" style="margin-top:16px"><a href="#portal" class="on" style="background:#fff;color:#7c2e0d">Проекты</a><a href="#support">Сценарии</a><a href="#crm">Интеграции</a><a href="#how">Как устроено</a></div>
+    </div>
+    <div class="facts-mini">
+      <div class="fact-mini"><div class="ico">▶</div><b>Откройте демо</b><span>шесть живых проектов по ссылкам — устанавливать ничего не нужно</span></div>
+      <div class="fact-mini"><div class="ico">&lt;/&gt;</div><b>Посмотрите код</b><span>у открытых проектов исходники — на GitHub</span></div>
+      <div class="fact-mini"><div class="ico">◎</div><b>Каждый — по адресу</b><span>tasks., support., inbox., warehouse., crm., billing.</span></div>
+      <div class="fact-mini"><div class="ico">◉</div><b>Зайдите гостем</b><span>демо без регистрации — вход одной кнопкой</span></div>
+    </div>
+    <div style="padding:26px 22px 22px">
+      <div class="grid3">
+        <div class="plan-mini tinted"><h4>Задачи</h4><p class="small"><b>Next.js + Prisma + PostgreSQL</b></p><p>Задачи, проекты и воркеры: полный цикл от инбокса до выполнения.</p><p class="tiny">tasks.tolstik.dev · <span style="color:var(--accent)">●</span> доступен · исходники открыты</p><a class="btn small" href="#tasks">Открыть демо</a></div>
+        <div class="plan-mini"><h4>Поддержка</h4><p class="small"><b>FastAPI + PostgreSQL (RLS) + SSE</b></p><p>Текстовый агент поддержки: ответы из базы знаний, поток SSE.</p><p class="tiny">support.tolstik.dev · доступен · демо</p><a class="btn small" href="#support">Открыть демо</a></div>
+        <div class="plan-mini tinted"><h4>Сообщения</h4><p class="small"><b>FastAPI + SQLite + воркер</b></p><p>Сообщения из мессенджеров с LLM-подсказками для оператора.</p><p class="tiny">inbox.tolstik.dev · доступен · исходники открыты</p><a class="btn small" href="#inbox">Открыть демо</a></div>
+        <div class="plan-mini tinted"><h4>Склад</h4><p class="small"><b>.NET 9 + React + PostgreSQL</b></p><p>Учёт товаров и остатков склада, роли и JWT-авторизация.</p><p class="tiny">warehouse.tolstik.dev · доступен · исходники открыты</p><a class="btn small" href="#warehouse">Открыть демо</a></div>
+        <div class="plan-mini tinted"><h4>Клиенты</h4><p class="small"><b>FastAPI + PostgreSQL</b></p><p>Карточка клиента: обращения, задачи, отгрузки и счета в одном месте.</p><p class="tiny">crm.tolstik.dev · доступен · демо</p><a class="btn small" href="#crm">Открыть демо</a></div>
+        <div class="plan-mini tinted"><h4>Оплата</h4><p class="small"><b>FastAPI + PostgreSQL</b></p><p>Счета и демо-оплата: отгрузка и закрытие задачи — только после оплаты.</p><p class="tiny">billing.tolstik.dev · доступен · демо</p><a class="btn small" href="#billing">Открыть демо</a></div>
+      </div>
+      <p class="tiny" style="margin-top:14px">Бежевый фон — у проекта открыты исходники, белый — закрытое демо (правило лендинга сохранено). Полная версия экрана с конфигуратором справа и схемой интеграций — текущий <code>site/index.html</code>, его не меняем.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= AUTH ================= -->
+<section id="auth">
+  <div class="frame-label"><span class="host">auth.tolstik.dev/login</span><p><b>Главный визуальный долг:</b> сейчас тёмная GitHub-тема (<code>#0d1117</code>, кнопка <code>#58a6ff</code>). Перекраска в терракоту + проектирование error-состояний, которых в UI пока нет.</p></div>
+  <div class="app" style="padding:36px 22px">
+    <div class="grid2" style="align-items:start">
+      <div style="max-width:420px;margin:0 auto;width:100%">
+        <div class="card" style="border-radius:var(--r-lg);box-shadow:var(--sh-lg);text-align:center;padding:34px 28px">
+          <div style="width:56px;height:56px;margin:0 auto 14px;border-radius:16px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:26px;font-weight:800">t</div>
+          <h3 style="margin:0 0 8px;font-size:24px">Демо-доступ без регистрации</h3>
+          <p class="muted" style="margin:0 0 6px">Создадим изолированную гостевую песочницу: свои данные, не пересекающиеся с другими гостями.</p>
+          <p class="tiny" style="margin:0 0 20px">Песочница живёт 7 дней без активности, затем данные очищаются.</p>
+          <form onsubmit="event.preventDefault();document.getElementById('authDone').style.display='block'">
+            <input type="hidden" name="rd" value="https://tasks.tolstik.dev/">
+            <button class="btn cta" type="submit" style="width:100%;padding:14px">Начать демо</button>
+          </form>
+          <p class="tiny" id="authDone" style="display:none;margin-top:14px;color:var(--ok);font-weight:700">✓ В мокапе: POST /login создал гостя, ставим куку guest_session и редиректим на rd (напр. tasks.tolstik.dev)</p>
+          <p class="tiny" style="margin-top:16px">После входа портал вернёт вас туда, откуда вы пришли (<code>rd</code> — только поддомены tolstik.dev).</p>
+          <p class="tiny">Уже есть сессия? <a href="#tasks">Сразу к задачам</a> · <a href="#portal">На портал</a></p>
+        </div>
+        <p class="tiny" style="text-align:center;margin-top:12px">Portal-bar на этой странице остаётся: гость видит навигацию по модулям даже без сессии.</p>
+      </div>
+      <div>
+        <div class="card soft" style="margin-bottom:16px">
+          <h4 style="margin:0 0 6px">Что появляется в шапке после входа</h4>
+          <p class="muted small" style="margin:0">Точка становится зелёной (<code>#8bd450</code>), имя гостя тянется с <code>auth./me</code>. Ссылка «← Портал» и меню «Модули ▾» ведут по всем семи адресам. При переходе между поддоменами — терракотовый лоадер существующего portal-bar.</p>
+        </div>
+        <h4 style="margin:0 0 10px">Новые состояния ошибок (в UI их пока нет — отдают сырой JSON)</h4>
+        <div class="grid2">
+          <div class="gate blocked"><span>⛔</span><span><b>429 · Слишком много попыток</b><br><span class="small">С одного IP — не больше 10 созданий в час. Подсказка: «Попробуйте позже или заходите в уже открытый модуль».</span></span></div>
+          <div class="gate blocked"><span>⛔</span><span><b>503 · Демо переполнено</b><br><span class="small">Лимит 500 активных гостей. Подсказка: «Мест пока нет — загляните позже».</span></span></div>
+        </div>
+        <p class="note">Выход (<code>POST /logout</code>) — тихий редирект на portal; подтверждение не нужно, как и сейчас. Чужие хосты в <code>rd</code> так же молча заменяются на tasks — поведение не меняем, только красим.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TASKS ================= -->
+<section id="tasks">
+  <div class="frame-label"><span class="host">tasks.tolstik.dev</span><p>TaskManager: проекты, задачи, воркеры. Ключевое — <b>гейт DONE только после оплаты</b> привязанного счёта. Списки задач — иллюстрация (продакшн-сида нет).</p></div>
+  <div class="app">
+    <div class="app-head"><span class="mod">tolstik.<span>tasks</span></span>
+      <nav class="app-nav"><a href="#tasks" class="on">Задачи</a><a href="#tasks">Проекты</a><a href="#tasks">Воркеры</a></nav>
+      <a class="btn small" href="#tasks">+ Задача</a></div>
+    <div class="app-body">
+      <aside class="app-side">
+        <h4>Проекты</h4>
+        <a href="#tasks" class="on">Демо-проект <span class="n">3</span></a>
+        <a href="#tasks">Складской учёт <span class="n">5</span></a>
+        <a href="#tasks">Поддержка клиентов <span class="n">2</span></a>
+        <h4>Статусы</h4>
+        <a href="#tasks">В работе <span class="n">4</span></a>
+        <a href="#tasks">Готово · DONE <span class="n">6</span></a>
+        <h4>Гость</h4><p class="tiny" style="padding:0 10px">demo@example.com<br>своя сессия модуля (email + пароль, httpOnly-кука порталом не заменяется)</p>
+      </aside>
+      <div class="app-main">
+        <p class="crumb">Главная → Проекты → Демо-проект</p>
+        <h3 class="page">Задачи проекта</h3>
+        <div class="toolbar"><input class="field search" placeholder="Поиск задач…"><span class="chip">Все</span><span class="chip">С гейтом оплаты</span><span class="sp"></span><span class="tiny">воркеры: опрос каждые 60 с</span></div>
+
+        <div class="task"><div style="flex:1"><b>Отгрузить заказ клиенту</b><div class="tiny">привязан счёт INV-1042 · billing</div></div><span class="badge ok"><span class="dot"></span>Счёт paid</span><button class="btn small ghost" type="button">В DONE →</button></div>
+        <div class="task"><div style="flex:1"><b>Подготовить отчёт за неделю</b><div class="tiny">привязан счёт INV-1043 · billing</div></div><span class="badge accent">Счёт issued</span><button class="btn small" disabled type="button" title="Гейт: сначала оплатите счёт в billing">В DONE →</button></div>
+        <div class="task"><div style="flex:1"><b>Старая задача без счёта</b><div class="tiny">invoiceId не задан — legacy-режим, гейт не применяется</div></div><span class="badge neutral">без гейта</span><button class="btn small ghost" type="button">В DONE →</button></div>
+
+        <div class="gate blocked" style="margin-top:16px"><span>⛔</span><span><b>Задача закрывается в DONE только после оплаты.</b> Проверка синхронная, fail-closed: если billing недоступен или счёт не оплачен — отказ. В мокапе у второй задачи кнопка поэтому неактивна.</span></div>
+
+        <div class="card soft" style="margin-top:16px;padding:18px">
+          <h4 style="margin:0 0 10px">Форма задачи: picker счёта (уже добавлен, волна 1 п.17)</h4>
+          <label class="fl" for="taskInv">Счёт оплаты · billing</label>
+          <select class="field" id="taskInv"><option>— без счёта (legacy) —</option><option>INV-1042 · ООО «Пример» · 12 000 ₽ · paid</option><option>INV-1043 · ООО «Пример» · 8 400 ₽ · issued</option></select>
+          <p class="tiny" style="margin:8px 0 0">Формат picker'а общий для всех модулей: <code>{id, label, sublabel, status}</code>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SUPPORT ================= -->
+<section id="support">
+  <div class="frame-label"><span class="host">support.tolstik.dev</span><p>Текстовый агент: вопрос → поток SSE из базы знаний → ответ со ссылкой на документ. <b>LLM пока mock</b>, телефонии нет. Статусы тикетов в репо не задокументированы — не выдумываем.</p></div>
+  <div class="app">
+    <div class="app-head"><span class="mod">tolstik.<span>support</span></span>
+      <nav class="app-nav"><a href="#support" class="on">Чат</a><a href="#support">Обращения</a><a href="#support">Заказы</a></nav>
+      <span class="badge neutral">LLM: mock</span></div>
+    <div class="app-body">
+      <aside class="app-side">
+        <h4>Диалоги</h4>
+        <a href="#support" class="on">Вопрос про доставку <span class="n">сейчас</span></a>
+        <a href="#support">Статус заказа <span class="n">·</span></a>
+        <a href="#support">Возврат товара <span class="n">·</span></a>
+        <h4>Контекст</h4>
+        <p class="tiny" style="padding:0 10px">Заказ клиента · обращение (support_ticket)<br>Изоляция — RLS по user_id в БД; в мокапе гостевую изоляцию жёстко не обещаем (DEMO_USER_ID фиксирован).</p>
+      </aside>
+      <div class="app-main">
+        <h3 class="page">Поддержка</h3><p class="tiny" style="margin:0 0 14px">текстовый агент · ответы потоком (SSE, без буферизации)</p>
+        <div class="chat">
+          <div class="bubble me">Здравствуйте! Когда привезут заказ, оплаченный вчера?</div>
+          <div class="typing" aria-label="Агент печатает"><i></i><i></i><i></i></div>
+          <div class="bubble">Добрый день! По правилам из базы знаний доставка занимает 1–3 рабочих дня с момента оплаты; ваш заказ уже передан в доставку.<br><a class="src" href="#support">📄 Документ-источник: «Доставка и сроки»</a></div>
+        </div>
+        <div class="toolbar" style="margin-top:18px">
+          <input class="field" style="flex:1" placeholder="Задайте вопрос…">
+          <button class="btn" type="button">Отправить</button>
+        </div>
+        <p class="note">Ссылка на документ-источник — часть подтверждённого сценария поддержки. Готовая связка «ответ → задача в tasks» между модулями пока <b>пример на лендинге</b>, а не автоматика; в редизайне не рисуем её как факт.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INBOX ================= -->
+<section id="inbox">
+  <div class="frame-label"><span class="host">inbox.tolstik.dev</span><p>Операторская очередь сообщений из мессенджеров (webhook с секретом, воркер — каждые 3 с). Сервис owner-only. Подсказка LLM — <b>mock</b> без ключа.</p></div>
+  <div class="app">
+    <div class="app-head"><span class="mod">tolstik.<span>inbox</span></span>
+      <nav class="app-nav"><a href="#inbox" class="on">Очередь</a><a href="#portal">На портал</a></nav>
+      <span class="badge neutral">owner-only</span></div>
+    <div class="app-body">
+      <aside class="app-side">
+        <h4>Очередь · мессенджеры</h4>
+        <a href="#inbox" class="on">Новое сообщение <span class="n">1</span></a>
+        <a href="#inbox">Вопрос про счёт <span class="n">·</span></a>
+        <a href="#inbox">Спасибо за помощь <span class="n">·</span></a>
+        <h4>Источник</h4><p class="tiny" style="padding:0 10px">webhook + секрет · SQLite · опрос воркером каждые 3 с</p>
+      </aside>
+      <div class="app-main">
+        <h3 class="page">Сообщения</h3><p class="tiny" style="margin:0 0 14px">оператор видит сообщение и подсказку — отвечает вручную</p>
+        <div class="chat" style="max-width:none">
+          <div class="bubble">Здравствуйте! Не пришёл счёт на оплату, подскажите, как получить?</div>
+        </div>
+        <div class="hint" style="margin-top:14px"><b>Подсказка оператору (mock):</b> предложить проверить раздел «Оплата» в карточке клиента и при необходимости выставить счёт — он появится в billing. Автоматического создания задачи из сообщения нет: это пример сценария с лендинга, оператор действует сам.</div>
+        <div class="toolbar" style="margin-top:16px">
+          <textarea class="field" rows="2" style="flex:1" placeholder="Черновик ответа оператору…"></textarea>
+          <button class="btn" type="button">Отправить</button>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn small ghost" href="#crm">Открыть карточку клиента →</a>
+          <a class="btn small ghost" href="#tasks">Завести задачу вручную →</a>
+        </div>
+        <p class="tiny" style="margin-top:12px">Имена и телефоны в репозитории не заданы — в мокапе обезличенные подписи. Живой сценарий волны 1 — легаси <code>/demo</code>, UI собран в <code>ui/dist</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WAREHOUSE ================= -->
+<section id="warehouse">
+  <div class="frame-label"><span class="host">warehouse.tolstik.dev</span><p>Склад (React): дашборд, баланс, поступления, отгрузки, справочники. Единственный статус документа — подписан/не подписан; <b>approve отгрузки — только после оплаты счёта</b>.</p></div>
+  <div class="app">
+    <div class="app-head"><span class="mod">tolstik.<span>warehouse</span></span>
+      <label class="tiny" for="whSel" style="margin:0">Склад</label>
+      <select class="field" id="whSel" style="width:auto;padding:7px 12px"><option>Основной склад</option><option>Резервный склад</option></select>
+      <nav class="app-nav"><a href="#warehouse">Дашборд</a><a href="#warehouse">Баланс</a><a href="#warehouse">Поступления</a><a href="#warehouse" class="on">Отгрузки</a><a href="#warehouse">Справочники</a></nav></div>
+    <div class="app-body">
+      <aside class="app-side">
+        <h4>Меню</h4>
+        <a href="#warehouse">Дашборд</a><a href="#warehouse">Баланс</a><a href="#warehouse">Поступления</a>
+        <a href="#warehouse" class="on">Отгрузки <span class="n">12</span></a>
+        <a href="#warehouse">Клиенты</a><a href="#warehouse">Ресурсы</a><a href="#warehouse">Единицы</a>
+        <h4>Состояние</h4>
+        <p class="tiny" style="padding:0 10px"><span style="color:var(--ok)">●</span> postgres OK · миграции применены</p>
+      </aside>
+      <div class="app-main">
+        <h3 class="page">Отгрузки</h3>
+        <div class="grid3" style="margin:12px 0 18px">
+          <div class="card soft" style="padding:16px"><div class="kpi-num">248</div><div class="kpi-l">остаток, шт</div></div>
+          <div class="card" style="padding:16px"><div class="kpi-num">37</div><div class="kpi-l">поступления за неделю</div></div>
+          <div class="card" style="padding:16px"><div class="kpi-num">29</div><div class="kpi-l">отгрузки за неделю</div></div>
+        </div>
+        <div class="toolbar"><input class="field search" placeholder="Номер, период, ресурс…"><span class="sp"></span><a class="btn small" href="#warehouse">+ Отгрузка</a></div>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>Номер</th><th>Дата</th><th>Клиент</th><th>Счёт billing</th><th>Статус</th><th></th></tr>
+          <tr><td><b>SH-0091</b></td><td>26.12.2026</td><td>ООО «Пример»</td><td>INV-1042 · <span class="badge ok">paid</span></td><td><span class="badge accent"><span class="dot"></span>Не подписан</span></td><td><button class="btn small" type="button" onclick="signShipment(this)">Подписать</button></td></tr>
+          <tr><td><b>SH-0090</b></td><td>25.12.2026</td><td>ООО «Пример»</td><td>INV-1043 · <span class="badge accent">issued</span></td><td><span class="badge neutral">Не подписан</span></td><td><button class="btn small" disabled type="button" title="Гейт billing: счёт не оплачен">Подписать</button></td></tr>
+          <tr><td><b>SH-0089</b></td><td>24.12.2026</td><td>ИП Торгов</td><td>— без счёта (legacy)</td><td><span class="badge ok"><span class="dot"></span>Подписан</span></td><td><button class="btn small ghost" type="button">Отозвать</button></td></tr>
+        </table></div>
+        <p class="tiny" id="whMsg" style="min-height:18px;color:var(--ok);font-weight:700"></p>
+        <div class="gate" style="margin-top:6px"><span>🔒</span><span><b>Гейт оплаты:</b> если у отгрузки задан <code>invoiceId</code>, подписание синхронно проверяет billing (fail-closed). Подписано — баланс меняется транзакционно; отозвать можно только подписанную, удалить — только неподписанную (с подтверждением).</span></div>
+        <div class="card" style="margin-top:16px;padding:18px">
+          <h4 style="margin:0 0 10px">Документ отгрузки · picker'ы интеграций</h4>
+          <div class="grid2">
+            <div><label class="fl">Клиент CRM</label><select class="field"><option>ООО «Пример» — crm.tolstik.dev</option><option>ИП Торгов</option></select></div>
+            <div><label class="fl">Счёт (billing)</label><select class="field"><option>INV-1042 · paid</option><option>INV-1043 · issued</option><option>— без счёта —</option></select></div>
+          </div>
+          <p class="tiny" style="margin:8px 0 0">Строки документа: ресурс / единица / количество (&gt;0). Справочники вместо удаления — «в архив / из архива».</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CRM ================= -->
+<section id="crm">
+  <div class="frame-label"><span class="host">crm.tolstik.dev</span><p>Карточка клиента 360°: мастер-запись, контакты только здесь; связанные объекты — <b>ссылки по ID, данные не копируются</b>. Гость видит только свои карточки.</p></div>
+  <div class="app">
+    <div class="app-head"><span class="mod">tolstik.<span>crm</span></span>
+      <nav class="app-nav"><a href="#crm" class="on">Клиенты</a><a href="#crm">Связи</a></nav>
+      <a class="btn small" href="#crm">+ Клиент</a></div>
+    <div class="app-body">
+      <aside class="app-side">
+        <h4>Клиенты гостя</h4>
+        <a href="#crm" class="on">ООО «Пример» <span class="n">4 связи</span></a>
+        <a href="#crm">ИП Торгов <span class="n">1 связь</span></a>
+        <a href="#crm">Физлицо: Анна <span class="n">0</span></a>
+        <h4>Поиск</h4>
+        <input class="field" placeholder="Имя, компания, email…">
+        <p class="tiny" style="margin-top:10px;padding:0 2px">Picker-API для форм: <code>/api/clients/picker</code> → <code>{id,label,sublabel,status}</code></p>
+      </aside>
+      <div class="app-main">
+        <p class="crumb">Клиенты → ООО «Пример»</p>
+        <h3 class="page">ООО «Пример»</h3>
+        <div class="grid3" style="margin:12px 0 18px">
+          <div class="card soft" style="padding:16px"><div class="kpi-l">компания</div><b>ООО «Пример»</b></div>
+          <div class="card" style="padding:16px"><div class="kpi-l">email</div><b>client@example.com</b></div>
+          <div class="card" style="padding:16px"><div class="kpi-l">телефон</div><b>+7 … · … · …</b></div>
+        </div>
+        <h4 style="margin:0 0 10px">Связанные объекты <span class="tiny">— deep-link'и, источник правды остаётся в своих модулях</span></h4>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>Источник</th><th>Объект</th><th>Тип связи</th><th></th></tr>
+          <tr><td><b>billing</b></td><td>Счёт INV-1042 · paid</td><td>прямая ссылка</td><td><a class="btn small ghost" href="#billing">Открыть →</a></td></tr>
+          <tr><td><b>warehouse</b></td><td>Отгрузка SH-0091</td><td>ссылка по ID</td><td><a class="btn small ghost" href="#warehouse">Открыть →</a></td></tr>
+          <tr><td><b>tasks</b></td><td>Задача «Отгрузить заказ»</td><td>ссылка по ID</td><td><a class="btn small ghost" href="#tasks">Открыть →</a></td></tr>
+          <tr><td><b>support</b></td><td>Обращение о доставке</td><td>ссылка по ID</td><td><a class="btn small ghost" href="#support">Открыть →</a></td></tr>
+        </table></div>
+        <div class="toolbar" style="margin-top:16px">
+          <select class="field" style="max-width:240px"><option>inbox · обращение</option><option>support · обращение</option><option>tasks · задача</option><option>warehouse · Shipment</option><option>billing · счёт</option></select>
+          <button class="btn ghost" type="button">Привязать вручную…</button>
+          <span class="sp"></span><button class="btn ghost" type="button">Редактировать</button>
+        </div>
+        <p class="note warn-note"><b>Ограничения честно:</b> авто-матчинг по email/телефону в MVP нет — привязка ручная через picker. После ночного сброса демо ссылки могут повиснуть. CRM — не канал связи и не воронка продаж.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BILLING ================= -->
+<section id="billing">
+  <div class="frame-label"><span class="host">billing.tolstik.dev</span><p>Счета и <b>mock-оплата</b> (без PSP — честно помечена в UI). Счёт нельзя выставить несуществующему клиенту; один активный счёт на объект.</p></div>
+  <div class="app">
+    <div class="app-head"><span class="mod">tolstik.<span>billing</span></span>
+      <nav class="app-nav"><a href="#billing" class="on">Счета</a><a href="#crm">Клиенты (CRM)</a></nav>
+      <span class="badge accent">mock-оплата · без эквайринга</span></div>
+    <div class="app-body">
+      <aside class="app-side">
+        <h4>Фильтр по статусу</h4>
+        <a href="#billing" class="on">Все счета <span class="n">3</span></a>
+        <a href="#billing">Выставлены · issued <span class="n">1</span></a>
+        <a href="#billing">Оплачены · paid <span class="n">2</span></a>
+        <h4>Как работает гейт</h4>
+        <p class="tiny" style="padding:0 10px">tasks и warehouse спрашивают статус по сервисному токену. Нет счёта или billing недоступен → <b>не paid</b>, действие отклоняется.</p>
+      </aside>
+      <div class="app-main">
+        <h3 class="page">Счета</h3>
+        <div class="toolbar"><span class="chip">Гость видит только свои счета</span><span class="sp"></span><span class="tiny">повторная оплата дедуплицируется</span></div>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>Счёт</th><th>Клиент (CRM)</th><th>Привязанный объект</th><th>Сумма</th><th>Статус</th><th></th></tr>
+          <tr><td><b>INV-1042</b></td><td><a href="#crm">ООО «Пример»</a></td><td>tasks · задача</td><td>12 000 ₽</td><td><span class="badge ok"><span class="dot"></span>paid</span></td><td><a class="btn small ghost" href="#tasks">К задаче →</a></td></tr>
+          <tr id="invRow"><td><b>INV-1043</b></td><td><a href="#crm">ООО «Пример»</a></td><td>warehouse · SH-0090</td><td>8 400 ₽</td><td id="invStatus"><span class="badge accent">issued · ожидает</span></td><td><button class="btn small cta" type="button" id="payBtn" onclick="payInvoice()">Оплатить (mock)</button></td></tr>
+          <tr><td><b>INV-1041</b></td><td><a href="#crm">ИП Торгов</a></td><td>—</td><td>3 500 ₽</td><td><span class="badge ok"><span class="dot"></span>paid</span></td><td><span class="tiny">—</span></td></tr>
+        </table></div>
+        <p class="tiny" id="payMsg" style="min-height:18px;color:var(--ok);font-weight:700"></p>
+
+        <div class="card soft" style="margin-top:8px;padding:20px">
+          <h4 style="margin:0 0 12px">Новый счёт</h4>
+          <div class="grid3">
+            <div><label class="fl">Клиент · CRM-picker</label><select class="field"><option>ООО «Пример»</option><option>ИП Торгов</option></select></div>
+            <div><label class="fl">Объект · tasks / warehouse</label><select class="field"><option>warehouse · SH-0090</option><option>tasks · «Отгрузить заказ»</option></select></div>
+            <div><label class="fl">Сумма, ₽</label><input class="field" inputmode="decimal" placeholder="8 400"></div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap">
+            <button class="btn" type="button">Выставить счёт</button>
+            <span class="tiny">клиент предварительно проверяется в CRM (REST, fail-closed) — несуществующему счёт не выставится</span>
+          </div>
+        </div>
+        <div class="grid2" style="margin-top:16px">
+          <div class="gate ok"><span>✓</span><span><b>Оплатили в мокапе?</b> Кнопка выше переводит INV-1043 в paid — после этого разблокируются DONE у задачи и подписание SH-0090 на складе.</span></div>
+          <div class="gate"><span>ℹ</span><span><b>Чего нет:</b> реального эквайринга, возвратов, чеков и мультивалютности. Документ без <code>invoice_id</code> гейтом не затрагивается (legacy).</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Сводка внедрения ================= -->
+<section id="how">
+  <h2 class="sec">Как вживить в живые модули</h2>
+  <p class="lead">Фронты tasks/support/inbox/warehouse/crm/billing живут в отдельных репозиториях (в портале только overlay и compose). Поэтому редизайн = общий CSS-набор + точечные правки в каждом репо, а не одна правка здесь.</p>
+  <div class="grid3">
+    <div class="card"><h3 style="margin-top:0">1 · Токены первым делом</h3><p class="muted" style="margin:0">В каждый фронт — блок <code>:root</code> выше + три тени и app-шкала шрифтов. Первая видимая правка — auth: перекрасить карточку с GitHub-тёмной в терракоту и нарисовать состояния 429/503.</p></div>
+    <div class="card soft"><h3 style="margin-top:0">2 · Оболочка</h3><p class="muted" style="margin:0">Portal-bar уже подключён везде одной строкой — не трогаем. Поверх: sticky app-header с пилюлями, sidebar у списочных экранов, breakpoint'ы 900/640 как на лендинге.</p></div>
+    <div class="card"><h3 style="margin-top:0">3 · Гейты и picker'ы</h3><p class="muted" style="margin:0">Бейджи paid/issued и disabled-кнопки DONE/«Подписать» рисовать по факту статуса billing; picker'ы — единый формат <code>{id,label,sublabel,status}</code>. Mock-метки LLM и оплаты не прятать.</p></div>
+  </div>
+  <p class="note warn-note" style="max-width:none"><b>Что не утверждаем:</b> автоматические связки «сообщение → задача» и «ответ поддержки → документ» между модулями — примеры с лендинга, а не работающая автоматика. Реально работают billing-гейты, CRM-ссылки и picker-интеграции; это честно отражено в мокапах выше.</p>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div><span class="wordmark">tolstik.dev</span>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn ghost small" href="#portal" style="border-color:#ffb287;color:#fff;background:transparent">Смотреть проекты</a>
+        <a class="btn ghost small" href="#tokens" style="border-color:#ffb287;color:#fff;background:transparent">Токены</a>
+      </div></div>
+    <p class="statement">Все проекты — за одним адресом<small>живые демо на tolstik.dev с 2026 года</small></p>
+  </div>
+  <div class="foot-cols wrap">
+    <div><h3>Проекты</h3><a href="#tasks">Задачи — tasks.tolstik.dev</a><a href="#support">Поддержка — support.tolstik.dev</a><a href="#inbox">Сообщения — inbox.tolstik.dev</a><a href="#warehouse">Склад — warehouse.tolstik.dev</a><a href="#crm">Клиенты — crm.tolstik.dev</a><a href="#billing">Оплата — billing.tolstik.dev</a></div>
+    <div><h3>Разделы мокапа</h3><a href="#tokens">Токены и компоненты</a><a href="#auth">Auth</a><a href="#how">Как вживить</a></div>
+    <div><h3>Стек</h3><p>Next.js · FastAPI · .NET 9<br>PostgreSQL 16 · SQLite<br>Traefik · HTTPS</p></div>
+    <div><h3>tolstik.dev</h3><p>Портал-витрина собственных проектов автора. Код заказчика принадлежит заказчику; собственные наработки подняты как живые демо.</p></div>
+  </div>
+  <div class="wrap foot-bottom"><span>© 2026 tolstik.dev — мокап редизайна</span><span>иллюстративные данные · mock помечен</span></div>
+</footer>
+
+<script>
+var pbBtn=document.getElementById('pbBtn'),pbMenu=document.getElementById('pbMenu');
+pbBtn.addEventListener('click',function(e){e.stopPropagation();var o=pbMenu.classList.toggle('open');pbBtn.setAttribute('aria-expanded',String(o));});
+document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('.pb-menuwrap')){pbMenu.classList.remove('open');pbBtn.setAttribute('aria-expanded','false');}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){pbMenu.classList.remove('open');pbBtn.setAttribute('aria-expanded','false');}});
+function payInvoice(){
+  document.getElementById('invStatus').innerHTML='<span class="badge ok"><span class="dot"></span>paid</span>';
+  var b=document.getElementById('payBtn');b.disabled=true;b.textContent='Оплачено ✓';b.classList.remove('cta');
+  document.getElementById('payMsg').textContent='✓ INV-1043 оплачен (mock) — гейты в tasks и warehouse теперь пропускают.';
+}
+function signShipment(btn){
+  btn.disabled=true;btn.textContent='Подписан ✓';btn.classList.remove('cta');
+  var cell=btn.closest('tr').children[4];cell.innerHTML='<span class="badge ok"><span class="dot"></span>Подписан</span>';
+  document.getElementById('whMsg').textContent='✓ SH-0091 подписан: гейт billing пройден (INV-1042 = paid), баланс обновлён.';
+}
+</script>
+</body></html>
