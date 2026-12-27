@@ -5,7 +5,8 @@
 gateway, сквозные сценарии между приложениями (задача из инбокса → TaskManager,
 подсказка агента со ссылкой на документ базы знаний).
 
-Статус: **планирование** — инфраструктура и деплой модулей ещё не подняты.
+Статус: **минимальное ядро поднято** — лендинг (`site/`), Traefik с Let's Encrypt
+и общий PostgreSQL 16 в `docker-compose.yml`; модули и SSO — по волнам из плана.
 Подробный план: [docs/plan.md](docs/plan.md). Эксплуатация: [docs/runbook.md](docs/runbook.md).
 
 ## Модули
@@ -36,12 +37,25 @@ GitHub Pages и на сервер не ставится. Волна 2: `task-api
 
 Оценка idle-памяти ядра — ~2,5 ГБ из 8 ГБ; детали и лимиты — в [docs/plan.md](docs/plan.md).
 
-## Быстрый старт (когда инфраструктура будет поднята)
+## Быстрый старт
+
+Локально и на сервере одинаково (нужен только Docker):
 
 ```bash
-cp .env.example .env   # заполнить секреты, доступ запрещён в git
-./scripts/deploy.sh    # pull образов из GHCR + up + healthcheck
+cp .env.example .env   # DOMAIN, ACME_EMAIL, POSTGRES_PASSWORD; chmod 600 .env
+./scripts/deploy.sh    # pull образов, up, healthcheck лендинга
+# открыто: https://portal.<DOMAIN>/  (на локальной проверке без домена — см. docs/runbook.md)
 ```
+
+## Деплой на сервер
+
+Минимальный вариант — **git pull + compose на сервере**, без сборки образов на хосте:
+образы `traefik`/`nginx`/`postgres` публичные, лендинг — статика из репозитория.
+
+1. Сервер: Ubuntu 24.04, Docker, UFW только 22/80/443 (команды — в [docs/runbook.md](docs/runbook.md)).
+2. DNS: `portal.<domain>` (позже `*.domain`) → IP сервера.
+3. `git clone <repo> portal && cd portal`, заполнить `.env`, `./scripts/deploy.sh`.
+4. Обновление: `git pull && ./scripts/deploy.sh`.
 
 ## Следующие шаги
 

@@ -1,0 +1,67 @@
+# ai-support TEXT demo на общей PG портала. Исходники — /opt/support, секреты — /opt/support/.env.
+# PG-хост на общей сети: portal-postgres-1 (контейнер ядра). Телефония не входит.
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  migrate:
+    build: ./backend
+    command: python /db/migrate.py up
+    restart: "no"
+    logging: *logging
+    mem_limit: 128m
+    environment:
+      # подключение суперпользователем общей PG (БД ai_support создаётся при деплое)
+      DATABASE_URL: postgresql://${PG_SUPERUSER:?}:${PG_SUPERPASSWORD:?}@portal-postgres-1:5432/ai_support
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD}
+    volumes:
+      - ./db:/db:ro
+    networks: [pg-net]
+
+  backend:
+    image: portal/support-backend:wave1
+    build: ./backend
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 256m
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    environment:
+      DATABASE_URL: postgresql://app_user:${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD}@portal-postgres-1:5432/ai_support
+      DEMO_USER_ID: ${DEMO_USER_ID:-00000000-0000-0000-0000-000000000001}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:?set WEBHOOK_SECRET}
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks: [support-net, pg-net]
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 96m
+    depends_on:
+      backend: { condition: service_healthy }
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=portal_edge
+      - traefik.http.routers.support.rule=Host(`support.${DOMAIN:?set DOMAIN}`)
+      - traefik.http.routers.support.entrypoints=websecure
+      - traefik.http.routers.support.tls.certresolver=letsencrypt
+      - traefik.http.routers.support.middlewares=sso@docker
+      - traefik.http.services.support.loadbalancer.server.port=80
+    networks: [support-net, edge]
+
+networks:
+  support-net: { driver: bridge }
+  pg-net: { external: true, name: portal_pg-net }
+  edge: { external: true, name: portal_edge }

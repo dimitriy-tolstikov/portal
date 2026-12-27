@@ -2,6 +2,23 @@
 
 Краткая эксплуатация. Архитектура, состав модулей и лимиты — в [plan.md](plan.md).
 
+## Первый деплой на чистый сервер (Ubuntu 24.04)
+
+```bash
+# Docker + фаервол: наружу только SSH и Traefik 80/443
+sudo apt update && sudo apt install -y docker.io docker-compose-v2 ufw
+sudo ufw allow 22/tcp && sudo ufw allow 80/tcp && sudo ufw allow 443/tcp && sudo ufw enable
+
+git clone <repo-url> portal && cd portal
+cp .env.example .env && chmod 600 .env   # DOMAIN, ACME_EMAIL, POSTGRES_PASSWORD
+./scripts/deploy.sh
+```
+
+DNS на сервере нужен заранее: `portal.<DOMAIN>` (ACME ходит по HTTP-01 на порт 80).
+Локальная проверка без домена: в `.env` любой `DOMAIN`, затем
+`curl -k --resolve portal.<DOMAIN>:443:127.0.0.1 https://portal.<DOMAIN>/healthz` —
+сертификат самоподписный временный, лендинг должен ответить `ok`.
+
 ## Деплой модуля
 
 ```bash

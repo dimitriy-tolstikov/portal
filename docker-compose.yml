@@ -1,0 +1,91 @@
+# Минимальное ядро портала: Traefik (единственный снаружи) + лендинг + общий PostgreSQL.
+# Порты приложений наружу не публикуются; PostgreSQL — только во внутренней сети pg-net.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  traefik:
+    image: traefik:3
+    restart: unless-stopped
+    logging: *default-logging
+    mem_limit: 256m
+    # Вся статика — CLI-флагами: с файлом traefik.yml Traefik v3 игнорирует CLI-резолверы.
+    command:
+      - --api.dashboard=false
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entryPoints.web.address=:80
+      - --entryPoints.web.http.redirections.entryPoint.to=websecure
+      - --entryPoints.web.http.redirections.entryPoint.scheme=https
+      - --entryPoints.websecure.address=:443
+      - --certificatesresolvers.letsencrypt.acme.httpchallenge=true
+      - --certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web
+      - --certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL:?set ACME_EMAIL in .env}
+      - --certificatesresolvers.letsencrypt.acme.storage=/acme.json
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./deploy/acme.json:/acme.json
+      - ./deploy/basicauth:/etc/traefik/basicauth:ro
+    networks: [edge]
+
+  portal:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    logging: *default-logging
+    mem_limit: 64m
+    volumes:
+      - ./site:/usr/share/nginx/html:ro
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.portal.rule=Host(`portal.${DOMAIN:?set DOMAIN in .env}`)
+      - traefik.http.routers.portal.entrypoints=websecure
+      - traefik.http.routers.portal.tls.certresolver=letsencrypt
+      - traefik.http.services.portal.loadbalancer.server.port=80
+      # demoauth: временный basic-auth для модулей без собственной авторизации (до SSO)
+      - traefik.http.middlewares.demoauth.basicauth.usersfile=/etc/traefik/basicauth/users
+      # sso: гостевая авторизация (modules/auth), заголовки пользователя — приложениям
+      - traefik.http.middlewares.sso.forwardauth.address=http://auth:8000/authz
+      - traefik.http.middlewares.sso.forwardauth.authResponseHeaders=X-Auth-User-Id,X-Auth-User-Name,X-Auth-Email
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+    depends_on: [traefik]
+    networks: [edge]
+
+  # Общая БД для модулей волны 1: отдельные базы/юзеры создаются init-скриптами позже.
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    logging: *default-logging
+    mem_limit: 512m
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-portal}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-portal}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [pg-net]
+
+networks:
+  edge:
+    driver: bridge
+  pg-net:
+    driver: bridge
+    internal: true
+
+volumes:
+  pgdata:

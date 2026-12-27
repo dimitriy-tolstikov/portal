@@ -1,0 +1,54 @@
+# WarehouseSystem на общей PG портала. Исходники — /opt/warehouse, секреты — /opt/warehouse/.env.
+# Миграции EF Core и сид админа — автоматически при первом старте backend (БД warehouse создаётся при деплое).
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  backend:
+    build:
+      context: ./back
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 512m
+    environment:
+      ConnectionStrings__DefaultConnection: Host=portal-postgres-1;Port=5432;Database=warehouse;Username=warehouse;Password=${WAREHOUSE_DB_PASSWORD:?set WAREHOUSE_DB_PASSWORD}
+      ASPNETCORE_ENVIRONMENT: Production
+      Jwt__Key: ${JWT_KEY:?set JWT_KEY}
+      AdminUser__Password: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks: [warehouse-net, pg-net]
+
+  frontend:
+    build:
+      context: ./front
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 96m
+    depends_on:
+      backend: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=portal_edge
+      - traefik.http.routers.warehouse.rule=Host(`warehouse.${DOMAIN:?set DOMAIN}`)
+      - traefik.http.routers.warehouse.entrypoints=websecure
+      - traefik.http.routers.warehouse.tls.certresolver=letsencrypt
+      - traefik.http.services.warehouse.loadbalancer.server.port=80
+    networks: [warehouse-net, edge]
+
+networks:
+  warehouse-net: { driver: bridge }
+  pg-net: { external: true, name: portal_pg-net }
+  edge: { external: true, name: portal_edge }

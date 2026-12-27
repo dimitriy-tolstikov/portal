@@ -1,0 +1,72 @@
+# TaskManager на общей PG портала. Исходники — /opt/tasks, секреты — /opt/tasks/.env.
+# Миграции prisma — автоматически в entrypoint app. БД taskmanager создаётся при деплое.
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+x-app-env: &app-env
+  DATABASE_URL: postgresql://taskmanager:${TASKMANAGER_DB_PASSWORD:?set TASKMANAGER_DB_PASSWORD}@portal-postgres-1:5432/taskmanager?schema=public
+  VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+  VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+  VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:admin@tolstik.dev}
+
+services:
+  # Миграции — из worker-образа (там полный pnpm install, prisma CLI работает);
+  # в app-образе entrypoint с npx prisma не работает (pnpm-раскладка), поэтому app стартует напрямую.
+  migrate:
+    image: portal/tasks-worker:wave1
+    entrypoint: ["npx", "prisma", "migrate", "deploy"]
+    restart: "no"
+    logging: *logging
+    mem_limit: 256m
+    environment: *app-env
+    networks: [tasks-net, pg-net]
+
+  app:
+    image: portal/tasks-app:wave1
+    build:
+      context: .
+      dockerfile: Dockerfile
+    entrypoint: ["node", "server.js"]
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 512m
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    environment:
+      <<: *app-env
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET}
+      HOSTNAME: "0.0.0.0"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r)=>r.json()).then((j)=>process.exit(j.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=portal_edge
+      - traefik.http.routers.tasks.rule=Host(`tasks.${DOMAIN:?set DOMAIN}`)
+      - traefik.http.routers.tasks.entrypoints=websecure
+      - traefik.http.routers.tasks.tls.certresolver=letsencrypt
+      - traefik.http.routers.tasks.middlewares=sso@docker
+      - traefik.http.services.tasks.loadbalancer.server.port=3000
+    networks: [tasks-net, pg-net, edge]
+
+  worker:
+    image: portal/tasks-worker:wave1
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 256m
+    depends_on:
+      app: { condition: service_healthy }
+    environment: *app-env
+    networks: [tasks-net, pg-net]
+
+networks:
+  tasks-net: { driver: bridge }
+  pg-net: { external: true, name: portal_pg-net }
+  edge: { external: true, name: portal_edge }

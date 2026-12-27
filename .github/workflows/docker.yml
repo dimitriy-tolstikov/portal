@@ -1,0 +1,67 @@
+name: Docker
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Проверка compose-конфигураций
+        env:
+          DOMAIN: tolstik.dev
+          ACME_EMAIL: admin@tolstik.dev
+          POSTGRES_PASSWORD: ci-only
+          AUTH_DB_PASSWORD: ci-only
+          ADMIN_TOKEN: ci-only
+          PG_SUPERPASSWORD: ci-only
+          POSTGRES_APP_PASSWORD: ci-only
+          WEBHOOK_SECRET: ci-only
+          WAREHOUSE_DB_PASSWORD: ci-only
+          JWT_KEY: ci-only-ci-only-ci-only-32chars
+          ADMIN_PASSWORD: ci-only
+          TASKMANAGER_DB_PASSWORD: ci-only
+          SESSION_SECRET: ci-only
+          HOOK_TOKEN: ci-only
+          INBOX_UI_TOKEN: ci-only
+          PG_SUPERUSER: portal
+        run: |
+          docker compose config -q
+          for f in modules/*/docker-compose.yml; do
+            echo "== $f"
+            docker compose -f "$f" config -q
+          done
+
+  build:
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/metadata-action@v5
+        id: meta
+        with:
+          images: ghcr.io/dimitriy-tolstikov/portal
+          tags: |
+            type=sha,format=short,prefix=sha-
+            type=raw,value=demo,enable=${{ github.ref == 'refs/heads/main' }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=portal
+          cache-to: type=gha,mode=max,scope=portal

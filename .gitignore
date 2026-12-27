@@ -5,3 +5,7 @@ deploy/certs/
 deploy/acme.json
 data/
 *.log
+
+deploy/basicauth/users
+__pycache__/
+*.pyc

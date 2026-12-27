@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B · Инженерный — Portal tolstik.dev</title>
+<meta name="description" content="Единый gateway Traefik, поддомены модулей, общий PostgreSQL: TaskManager, AI-поддержка, Messenger, Склад.">
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--ink:#e6edf3;--muted:#9aa7b4;--accent:#58a6ff;--ok:#3fb68b}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;font:16px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:radial-gradient(900px 400px at 85% -80px,rgba(88,166,255,.15),transparent 60%),var(--bg);color:var(--ink)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.header{position:sticky;top:0;background:rgba(13,17,23,.9);border-bottom:1px solid var(--line)}
+.header-in{display:flex;justify-content:space-between;align-items:center;min-height:60px;gap:16px;flex-wrap:wrap}
+.logo{font-weight:800;color:var(--ink);font-size:18px}
+nav{display:flex;gap:20px;flex-wrap:wrap}nav a{color:var(--ink)}
+.hero{padding:60px 0 26px;max-width:760px}
+.eyebrow{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase}
+h1{font-size:clamp(30px,5.5vw,48px);line-height:1.12;margin:8px 0 16px;letter-spacing:-.02em}
+.lead{color:var(--muted);font-size:17px}
+.btn{display:inline-block;padding:11px 22px;border:1px solid var(--line);border-radius:10px;margin:10px 8px 0 0;font-weight:700}
+.btn-p{background:var(--accent);color:#0d1117;border-color:var(--accent)}
+section{padding:28px 0 6px}h2{font-size:24px;margin:0 0 6px}
+.note{color:var(--muted);font-size:14.5px;max-width:720px}
+code{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.88em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
+.card{position:relative;display:flex;flex-direction:column;gap:6px;background:linear-gradient(180deg,#1a212b,var(--card));border:1px solid var(--line);border-radius:14px;padding:20px;color:var(--ink)}
+.card:hover{border-color:var(--accent);text-decoration:none}
+.card .badge{position:absolute;top:14px;right:14px;color:var(--ok);font-size:11.5px;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.card .badge::before{content:"● "}
+.card strong{font-size:18px;padding-right:80px}
+.card .desc{color:var(--muted);font-size:14.5px;flex:1}
+.card .host{color:var(--accent);font-weight:700;word-break:break-all}
+.card .stack{color:var(--muted);font-size:12.5px}
+.arch{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin:18px 0 12px}
+.node{flex:1 1 170px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.node span{display:block;color:var(--muted);font-size:13.5px}
+.arrow{align-self:center;color:var(--accent);font-weight:800;font-size:19px}
+.footer{border-top:1px solid var(--line);margin-top:44px}
+.footer-in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:20px 0;font-size:14px;color:var(--muted)}
+@media(max-width:640px){.arrow{transform:rotate(90deg);margin:0 auto}.hero{padding:42px 0 18px}}
+</style></head><body>
+<header class="header"><div class="wrap header-in">
+<a class="logo" href="#">▸ Portal</a>
+<nav aria-label="Основная навигация"><a href="#modules">Модули</a><a href="#arch">Архитектура</a><a href="#about">О портале</a></nav>
+</div></header>
+<main class="wrap">
+<section class="hero">
+<p class="eyebrow">tolstik.dev · 1 сервер · 4 модуля + gateway</p>
+<h1>Все проекты —<br>за одним gateway</h1>
+<p class="lead">TaskManager, AI-поддержка, Messenger и Склад живут на одном сервере за Traefik:
+каждый модуль — под своим поддоменом, снаружи только :80/:443, порты приложений наружу закрыты.</p>
+<a class="btn btn-p" href="#modules">Смотреть модули</a><a class="btn" href="#arch">Схема хоста</a>
+</section>
+<section id="modules" aria-labelledby="m-title">
+<h2 id="m-title">Модули</h2>
+<p class="note">Хосты: <code>tasks.tolstik.dev</code>, <code>support.tolstik.dev</code>, <code>inbox.tolstik.dev</code>, <code>warehouse.tolstik.dev</code>.</p>
+<div class="grid">
+<a class="card" href="https://tasks.tolstik.dev/api/auth/guest"><span class="badge">доступен</span><strong>TaskManager</strong><span class="desc">Задачи, проекты и воркеры: полный цикл от инбокса до выполнения.</span><span class="host">tasks.tolstik.dev/api/auth/guest</span><span class="stack">Next.js + Prisma + PostgreSQL · открыто</span></a>
+<a class="card" href="https://support.tolstik.dev/"><span class="badge">доступен</span><strong>AI-поддержка</strong><span class="desc">Текстовый агент поддержки: ответы из базы знаний, поток SSE.</span><span class="host">support.tolstik.dev</span><span class="stack">FastAPI + PostgreSQL (RLS) · закрыто, живое демо</span></a>
+<a class="card" href="https://inbox.tolstik.dev/"><span class="badge">доступен</span><strong>Messenger</strong><span class="desc">Сообщения из мессенджеров с LLM-подсказками для оператора.</span><span class="host">inbox.tolstik.dev</span><span class="stack">FastAPI + SQLite + воркер · открыто</span></a>
+<a class="card" href="https://warehouse.tolstik.dev/"><span class="badge">доступен</span><strong>Склад</strong><span class="desc">Учёт товаров и остатков склада, роли и JWT-авторизация.</span><span class="host">warehouse.tolstik.dev</span><span class="stack">.NET 9 + React + PostgreSQL · открыто</span></a>
+</div>
+</section>
+<section id="arch" aria-labelledby="arch-title">
+<h2 id="arch-title">Архитектура хоста</h2>
+<div class="arch">
+<div class="node"><strong>Интернет</strong><span>DNS *.tolstik.dev</span></div><div class="arrow" aria-hidden="true">→</div>
+<div class="node"><strong>Traefik :80/:443</strong><span>Let's Encrypt, маршрутизация по поддоменам</span></div><div class="arrow" aria-hidden="true">→</div>
+<div class="node"><strong>Модули</strong><span>только внутри docker-сетей, порты наружу закрыты</span></div><div class="arrow" aria-hidden="true">→</div>
+<div class="node"><strong>PostgreSQL 16</strong><span>общий, отдельная БД и юзер на модуль</span></div>
+</div>
+<p class="note">Следующий слой поверх gateway — единая авторизация (oauth2-proxy, forwardAuth):
+одна сессия на поддомены, код модулей не переписывается. Сервер: 4 vCPU / 8 ГБ RAM / 80 ГБ NVMe.</p>
+</section>
+<section id="about" aria-labelledby="a-title">
+<h2 id="a-title">О портале</h2>
+<p class="note">Политика исходников: код заказчика принадлежит заказчику по договору; закрыты только
+собственные продуктовые наработки автора — они подняты как живое демо, архитектура обсуждается на интервью.</p>
+</section>
+</main>
+<footer class="footer"><div class="wrap footer-in"><span>Portal · tolstik.dev</span><span>Traefik + общий PostgreSQL · модули по волнам</span></div></footer>
+</body></html>

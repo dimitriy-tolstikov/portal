@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D · Каталог — Portal tolstik.dev</title>
+<meta name="description" content="Каталог модулей портала: TaskManager, AI-поддержка, Messenger, Склад — назначение, стек, статус, ссылка.">
+<style>
+:root{--bg:#fff;--ink:#17242f;--muted:#52626f;--line:#d9dee3;--accent:#9a3b00;--ok:#0a6e3e;--soft:#f4f6f8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+a{color:var(--accent);font-weight:600}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.header{border-bottom:2px solid var(--ink)}
+.header-in{display:flex;justify-content:space-between;align-items:center;min-height:58px;gap:16px;flex-wrap:wrap}
+.logo{font-weight:800;color:var(--ink);text-decoration:none;font-size:18px}
+nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:var(--ink);text-decoration:none}
+.hero{padding:38px 0 18px}
+h1{font-size:clamp(27px,4.5vw,40px);margin:0 0 10px;line-height:1.15}
+.lead{color:var(--muted);margin:0;max-width:640px}
+table{width:100%;border-collapse:collapse;margin:22px 0 8px;font-size:15px}
+caption{text-align:left;font-weight:800;font-size:18px;padding:0 0 10px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{border-bottom:2px solid var(--ink);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+tbody tr:nth-child(even){background:var(--soft)}
+.status{color:var(--ok);font-weight:700;white-space:nowrap}
+.stack{color:var(--muted);font-size:13.5px}
+.host{word-break:break-all}
+section{padding:22px 0 4px}h2{font-size:21px;margin:0 0 8px}
+p{color:var(--muted);margin:0 0 10px;max-width:680px}
+.footer{border-top:1px solid var(--line);margin-top:36px}
+.footer-in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 0;font-size:14px;color:var(--muted)}
+@media(max-width:768px){
+thead{display:none}
+table,tbody,tr,td{display:block;width:100%}
+tr{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;padding:8px 0}
+td{border-bottom:none;padding:5px 14px}
+td::before{content:attr(data-l) ": ";font-weight:800;color:var(--ink);font-size:12px;text-transform:uppercase}
+}
+</style></head><body>
+<header class="header"><div class="wrap header-in">
+<a class="logo" href="#">Portal</a>
+<nav aria-label="Основная навигация"><a href="#catalog">Каталог</a><a href="#how">Как устроено</a><a href="#about">О портале</a></nav>
+</div></header>
+<main class="wrap">
+<section class="hero">
+<h1>Модули портала — каталог</h1>
+<p class="lead">Четыре модуля за одним gateway tolstik.dev. Ссылка в последней колонке ведёт на демо модуля.</p>
+</section>
+<table id="catalog">
+<caption>Модули волны 1</caption>
+<thead><tr><th scope="col">Модуль</th><th scope="col">Назначение</th><th scope="col">Стек</th><th scope="col">Статус</th><th scope="col">Демо</th></tr></thead>
+<tbody>
+<tr><td data-l="Модуль"><strong>TaskManager</strong></td><td data-l="Назначение">Задачи, проекты и воркеры: полный цикл от инбокса до выполнения.</td><td data-l="Стек" class="stack">Next.js + Prisma + PostgreSQL</td><td data-l="Статус" class="status">доступен</td><td data-l="Демо"><a class="host" href="https://tasks.tolstik.dev/api/auth/guest">tasks.tolstik.dev</a></td></tr>
+<tr><td data-l="Модуль"><strong>AI-поддержка</strong></td><td data-l="Назначение">Текстовый агент поддержки: ответы из базы знаний, поток SSE.</td><td data-l="Стек" class="stack">FastAPI + PostgreSQL (RLS)</td><td data-l="Статус" class="status">доступен</td><td data-l="Демо"><a class="host" href="https://support.tolstik.dev/">support.tolstik.dev</a></td></tr>
+<tr><td data-l="Модуль"><strong>Messenger</strong></td><td data-l="Назначение">Сообщения из мессенджеров с LLM-подсказками для оператора.</td><td data-l="Стек" class="stack">FastAPI + SQLite + воркер</td><td data-l="Статус" class="status">доступен</td><td data-l="Демо"><a class="host" href="https://inbox.tolstik.dev/">inbox.tolstik.dev</a></td></tr>
+<tr><td data-l="Модуль"><strong>Склад</strong></td><td data-l="Назначение">Учёт товаров и остатков склада, роли и JWT-авторизация.</td><td data-l="Стек" class="stack">.NET 9 + React + PostgreSQL</td><td data-l="Статус" class="status">доступен</td><td data-l="Демо"><a class="host" href="https://warehouse.tolstik.dev/">warehouse.tolstik.dev</a></td></tr>
+</tbody></table>
+<section id="how" aria-labelledby="how-title">
+<h2 id="how-title">Как устроено</h2>
+<p>DNS *.tolstik.dev → Traefik на :80/:443 (Let's Encrypt, маршрутизация по поддоменам) →
+модули только внутри docker-сетей → общий PostgreSQL 16 (отдельная БД на модуль).
+SSO — следующий слой поверх gateway.</p>
+</section>
+<section id="about" aria-labelledby="a-title">
+<h2 id="a-title">О портале</h2>
+<p>Код заказчика принадлежит заказчику по договору; собственные наработки автора закрыты
+и подняты как живое демо.</p>
+</section>
+</main>
+<footer class="footer"><div class="wrap footer-in"><span>Portal · tolstik.dev</span><span>Каталог · волна 1</span></div></footer>
+</body></html>

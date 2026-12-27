@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сравнение макетов портала — A / B / C / D</title>
+<meta name="description" content="Четыре варианта главной страницы портала tolstik.dev и таблица сравнения для выбора.">
+<style>
+:root{--bg:#f4f6f9;--surface:#fff;--ink:#17242f;--muted:#4f6273;--line:#d5dee7;--accent:#0b5cad}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px}
+a{color:var(--accent)}a:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+header{padding:44px 0 6px}
+h1{font-size:clamp(28px,5vw,42px);margin:0 0 10px;line-height:1.15}
+.lead{color:var(--muted);max-width:700px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:26px 0}
+.card{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;color:var(--ink);text-decoration:none}
+.card:hover{border-color:var(--accent)}
+.card .letter{font-size:26px;font-weight:800;color:var(--accent)}
+.card strong{font-size:18px}
+.card p{color:var(--muted);margin:0;flex:1;font-size:14.5px}
+.card .open{font-weight:700}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:14.5px}
+caption{text-align:left;font-weight:800;font-size:19px;padding:14px 0}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{background:#e9f1f9}
+.rec{background:#e3f2e8;border:1px solid #b7dcc4;border-radius:16px;padding:22px;margin:26px 0}
+.rec h2{margin:0 0 8px;font-size:21px}.rec p{margin:0 0 8px}
+footer{color:var(--muted);font-size:14px;padding:10px 0 36px}
+@media(max-width:720px){table,tbody,tr,td{display:block;width:100%}thead{display:none}td::before{content:attr(data-l) ": ";font-weight:800}}
+</style></head><body>
+<div class="wrap">
+<header>
+<h1>Варианты главной страницы портала</h1>
+<p class="lead">Один контент — четыре подачи. Выберите, что выигрышнее показать заказчику:
+откройте каждый вариант и оцените первый экран за 10 секунд (что это / кому полезно / где демо).</p>
+</header>
+<main>
+<div class="grid">
+<a class="card" href="a-business.html"><span class="letter">A</span><strong>Бизнес-витрина</strong><p>Светлая, H1-выгода и CTA в демо. Для заказчика: польза раньше стека, архитектура свёрнута в details.</p><span class="open">Открыть a-business.html →</span></a>
+<a class="card" href="b-engineering.html"><span class="letter">B</span><strong>Инженерный</strong><p>Тёмная, развитие текущего лендинга: gateway, хосты, стек и схема хоста на виду. Для CTO и рекрутера.</p><span class="open">Открыть b-engineering.html →</span></a>
+<a class="card" href="c-scenarios.html"><span class="letter">C</span><strong>Сценарии</strong><p>Первый экран — сквозные истории «обращение → задача». Сильно продаёт связку, но сценарии — иллюстрации, не интеграции.</p><span class="open">Открыть c-scenarios.html →</span></a>
+<a class="card" href="d-catalog.html"><span class="letter">D</span><strong>Компактный каталог</strong><p>Таблица модулей без декора. Быстрее всех сканируется и дешевле поддерживается, слабее эмоционально.</p><span class="open">Открыть d-catalog.html →</span></a>
+</div>
+<table>
+<caption>Сравнение вариантов</caption>
+<thead><tr><th scope="col">Критерий</th><th scope="col">A Бизнес</th><th scope="col">B Инженерный</th><th scope="col">C Сценарии</th><th scope="col">D Каталог</th></tr></thead>
+<tbody>
+<tr><td data-l="Критерий"><strong>Понятность клиенту за 10 с</strong></td><td data-l="A">Высокая: выгода + демо в H1</td><td data-l="B">Средняя без тех. фона</td><td data-l="C">Высокая, если сценарий близок бизнесу</td><td data-l="D">Средняя: что это — не с первого взгляда</td></tr>
+<tr><td data-l="Критерий"><strong>Продажа демо</strong></td><td data-l="A">Два CTA в первый экран</td><td data-l="B">Через карточки модулей</td><td data-l="C">Через сценарий к модулям</td><td data-l="D">Ссылки в таблице</td></tr>
+<tr><td data-l="Критерий"><strong>Технический уровень</strong></td><td data-l="A">Свёрнут в details — не пугает</td><td data-l="B">Максимум: стек, хосты, схема</td><td data-l="C">Средний</td><td data-l="D">Минимальный (только стек в таблице)</td></tr>
+<tr><td data-l="Критерий"><strong>Стоимость поддержки</strong></td><td data-l="A">Средняя</td><td data-l="B">Средняя</td><td data-l="C">Выше: сценарии надо актуализировать</td><td data-l="D">Самая низкая</td></tr>
+<tr><td data-l="Критерий"><strong>Риск</strong></td><td data-l="A">Низкий</td><td data-l="B">Низкий; клиенту может быть скучно</td><td data-l="C">Сценарии прочтут как готовую интеграцию</td><td data-l="D">Слабый первый экран</td></tr>
+</tbody></table>
+<div class="rec">
+<h2>Предварительная рекомендация: вариант A</h2>
+<p>Гипотеза по критериям таблицы: заказчик за 10 секунд видит пользу и кнопку демо, а технические
+детали не отпугивают — они аккуратно свёрнуты. Условие пересмотра: если главная аудитория показа —
+CTO/рекрутер, выигрывает B; если заказчик недоверяет «связкам» — C не брать как первый экран.</p>
+<p>Остальные варианты: B — база для развития текущего <code>site/</code> как есть; C — сценарии
+можно точечно перенести в A после пометки «иллюстрация»; D — держать как служебный каталог, если
+сайт будут часто менять. Итог подтвердит ваш просмотр каждого варианта, а не таблица.</p>
+</div>
+</main>
+<footer>Макеты не подключены к деплою и не заменяют <code>site/</code>. Ссылки на модули ведут на tolstik.dev.</footer>
+</div></body></html>
