@@ -46,7 +46,7 @@ warehouse-backend/frontend, ai-support-backend/frontend, assistent-inbox) — **
 строкой в главный HTML/лейаут:
 
 ```html
-<script src="https://portal.tolstik.dev/portal-bar.js?v=2" data-portal-bar defer></script>
+<script src="https://portal.tolstik.dev/portal-bar.js?v=3" data-portal-bar defer></script>
 ```
 
 Нюанс по фреймворкам: бар инициализируется только после `window load` и ставит

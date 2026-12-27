@@ -215,6 +215,9 @@ a.ghlink:hover{border-bottom-color:var(--accent)}
 /* прод: отступ под фиксированный portal-bar (44px) */
 section{scroll-margin-top:60px}
 .config{top:60px}
+/* portal-bar (терракотовая полоса сверху) заменяет .util на лендинге;
+   без бара (localhost) .util остаётся служебной полосой */
+html.portal-bar-on .util{display:none}
 
 /* прод: мобильные мелочи — заголовки факт-карточек и служебная полоса */
 @media(max-width:640px){
