@@ -57,8 +57,8 @@
         <div class="arch-arrow" aria-hidden="true">→</div>
         <div class="arch-node"><strong>PostgreSQL 16</strong><span>общий, отдельная БД на модуль, порты наружу закрыты</span></div>
       </div>
-      <p class="note">Следующий слой поверх gateway — единая авторизация (oauth2-proxy, forwardAuth):
-        одна сессия на все поддомены, прикладной код модулей при этом не переписывается.</p>
+      <p class="note">Поверх gateway — гостевая авторизация (forwardAuth на <code>auth.</code>):
+        один клик создаёт гостевую сессию на все поддомены, прикладной код модулей при этом не переписывается.</p>
     </section>
 
     <section id="about" aria-labelledby="about-title">
