@@ -42,6 +42,23 @@ for id in $guest_ids; do
     -c "DELETE FROM invoices WHERE guest_id = '$id';"
 done
 
+# warehouse: гость = локальный User с ExternalId (uuid гостя), склад — по владельцу.
+# Порядок по FK: строки документов/балансов -> документы -> справочники -> склады -> пользователь.
+for id in $guest_ids; do
+  docker exec portal-postgres-1 psql -U portal -d warehouse -v ON_ERROR_STOP=1 <<SQL
+DELETE FROM "ShipmentItems" WHERE "ShipmentId" IN (SELECT "Id" FROM "Shipments" WHERE "WarehouseId" IN (SELECT "Id" FROM "Warehouses" WHERE "OwnerUserId" IN (SELECT "Id" FROM "Users" WHERE "ExternalId" = '$id')));
+DELETE FROM "IncomeItems" WHERE "IncomeId" IN (SELECT "Id" FROM "Incomes" WHERE "WarehouseId" IN (SELECT "Id" FROM "Warehouses" WHERE "OwnerUserId" IN (SELECT "Id" FROM "Users" WHERE "ExternalId" = '$id')));
+DELETE FROM "Balances" WHERE "WarehouseId" IN (SELECT "Id" FROM "Warehouses" WHERE "OwnerUserId" IN (SELECT "Id" FROM "Users" WHERE "ExternalId" = '$id'));
+DELETE FROM "Shipments" WHERE "WarehouseId" IN (SELECT "Id" FROM "Warehouses" WHERE "OwnerUserId" IN (SELECT "Id" FROM "Users" WHERE "ExternalId" = '$id'));
+DELETE FROM "Incomes" WHERE "WarehouseId" IN (SELECT "Id" FROM "Warehouses" WHERE "OwnerUserId" IN (SELECT "Id" FROM "Users" WHERE "ExternalId" = '$id'));
+DELETE FROM "Clients" WHERE "WarehouseId" IN (SELECT "Id" FROM "Warehouses" WHERE "OwnerUserId" IN (SELECT "Id" FROM "Users" WHERE "ExternalId" = '$id'));
+DELETE FROM "Resources" WHERE "WarehouseId" IN (SELECT "Id" FROM "Warehouses" WHERE "OwnerUserId" IN (SELECT "Id" FROM "Users" WHERE "ExternalId" = '$id'));
+DELETE FROM "Units" WHERE "WarehouseId" IN (SELECT "Id" FROM "Warehouses" WHERE "OwnerUserId" IN (SELECT "Id" FROM "Users" WHERE "ExternalId" = '$id'));
+DELETE FROM "Warehouses" WHERE "OwnerUserId" IN (SELECT "Id" FROM "Users" WHERE "ExternalId" = '$id');
+DELETE FROM "Users" WHERE "ExternalId" = '$id';
+SQL
+done
+
 TOKEN=$(grep ^ADMIN_TOKEN= /opt/auth/.env | cut -d= -f2)
 # auth-сервис не публикует порт наружу: дёргаем /admin/cleanup изнутри контейнера
 AUTH_CT=$(docker ps --filter name=auth-auth --format '{{.Names}}' | head -1)

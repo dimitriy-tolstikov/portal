@@ -14,6 +14,8 @@ services:
       ConnectionStrings__DefaultConnection: Host=portal-postgres-1;Port=5432;Database=warehouse;Username=warehouse;Password=${WAREHOUSE_DB_PASSWORD:?set WAREHOUSE_DB_PASSWORD}
       ASPNETCORE_ENVIRONMENT: Production
       Jwt__Key: ${JWT_KEY:?set JWT_KEY}
+      # Portal guest SSO: HMAC-секрет подписи X-Auth-User-Id (пустой — portal-вход выключен, только локальный JWT)
+      Auth__SigningSecret: ${AUTH_SIGNING_SECRET:-}
       AdminUser__Password: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
       Billing__BaseUrl: http://billing:8000
       Billing__ServiceToken: ${BILLING_SERVICE_TOKEN:?set BILLING_SERVICE_TOKEN}
@@ -49,6 +51,7 @@ services:
       - traefik.http.routers.warehouse.rule=Host(`warehouse.${DOMAIN:?set DOMAIN}`)
       - traefik.http.routers.warehouse.entrypoints=websecure
       - traefik.http.routers.warehouse.tls.certresolver=letsencrypt
+      - traefik.http.routers.warehouse.middlewares=sso@docker
       - traefik.http.services.warehouse.loadbalancer.server.port=8080
     networks: [warehouse-net, edge]
 
