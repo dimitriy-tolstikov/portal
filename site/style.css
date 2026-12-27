@@ -80,6 +80,31 @@ h2{font-size:34px;line-height:1.25;margin:0 0 10px;font-weight:750;text-align:ce
 .flowline .step .src{color:var(--accent)}
 .flowline .arr2{align-self:center;color:var(--accent);font-weight:700;font-size:22px;padding:0 10px}
 .footnote{font-size:17px;color:var(--muted);border-top:1px dotted var(--line);padding-top:14px;margin-top:30px;max-width:680px}
+/* интеграции */
+.diagram-card{margin:34px 0 0;background:#fff;border:1px solid var(--line);border-radius:26px;padding:28px;overflow-x:auto;box-shadow:0 12px 32px rgba(95,36,16,.08)}
+.diagram-card svg{min-width:880px;width:100%;height:auto;display:block}
+.diagram .node rect{fill:#fff;stroke:var(--line);stroke-width:1.5}
+.diagram .nt{font-size:18px;font-weight:700;fill:var(--ink)}
+.diagram .ns{font-size:12.5px;fill:var(--muted)}
+.diagram .lbl{font-size:13px;fill:var(--accent-dark);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.diagram .edge{fill:none;stroke:var(--accent);stroke-width:2}
+.diagram .edge:hover{stroke-width:3.5}
+.diagram .edge.dash{stroke-dasharray:7 6;stroke:#b07d4f}
+.diagram .edge.gray{stroke:#8a7763;stroke-width:1.6}
+.diagram .edge.id{stroke-dasharray:2 5;stroke:#8a7763}
+.legend .sw.id{border-top:3px dotted #8a7763}
+.diagram .badge circle{fill:#fff;stroke:var(--accent);stroke-width:2}
+.diagram .badge text{font-size:13px;font-weight:700;fill:var(--accent)}
+.badge-n{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border:2px solid var(--accent);border-radius:50%;color:var(--accent);font-size:13px;margin-right:7px;vertical-align:middle}
+.legend{display:flex;gap:22px;flex-wrap:wrap;margin-top:16px;color:var(--muted);font-size:15.5px}
+.legend .sw{display:inline-block;width:28px;border-top:3px solid var(--accent);vertical-align:middle;margin-right:9px}
+.legend .sw.dash{border-top-style:dashed;border-color:#b07d4f}
+.legend .sw.dbl{border-top:4px double var(--accent)}
+.table-scroll{overflow-x:auto;margin-top:26px}
+.links-table{width:100%;border-collapse:collapse;font-size:17px;min-width:640px}
+.links-table th{text-align:left;color:var(--accent);font-weight:700;padding:10px 14px 10px 0;border-bottom:2px solid var(--accent)}
+.links-table td{padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--muted)}
+.links-table td b{color:var(--ink)}
 /* принципы */
 .guarantees{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:30px}
 .guarantee{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px 22px;transition:transform .35s cubic-bezier(.22,.61,.36,1)}
