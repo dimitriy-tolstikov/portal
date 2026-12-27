@@ -6,6 +6,7 @@ x-logging: &logging
 
 services:
   backend:
+    image: ghcr.io/dimitriy-tolstikov/warehouse-backend:demo
     build:
       context: ./back
       dockerfile: Dockerfile
@@ -26,6 +27,7 @@ services:
     networks: [warehouse-net, pg-net]
 
   frontend:
+    image: ghcr.io/dimitriy-tolstikov/warehouse-frontend:demo
     build:
       context: ./front
       dockerfile: Dockerfile

@@ -6,6 +6,7 @@ x-logging: &logging
 
 services:
   migrate:
+    image: ghcr.io/dimitriy-tolstikov/ai-support-backend:demo
     build: ./backend
     command: python /db/migrate.py up
     restart: "no"
@@ -20,7 +21,7 @@ services:
     networks: [pg-net]
 
   backend:
-    image: portal/support-backend:wave1
+    image: ghcr.io/dimitriy-tolstikov/ai-support-backend:demo
     build: ./backend
     restart: unless-stopped
     logging: *logging
@@ -43,6 +44,7 @@ services:
     networks: [support-net, pg-net]
 
   frontend:
+    image: ghcr.io/dimitriy-tolstikov/ai-support-frontend:demo
     build:
       context: ./frontend
       dockerfile: Dockerfile.prod

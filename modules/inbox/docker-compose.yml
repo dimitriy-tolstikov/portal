@@ -6,6 +6,7 @@ x-logging: &logging
 
 services:
   seed:
+    image: ghcr.io/dimitriy-tolstikov/assistent-inbox:demo
     build: .
     command: python -m inbox_demo.seed
     restart: "no"
@@ -23,6 +24,7 @@ services:
     networks: [inbox-net]
 
   api:
+    image: ghcr.io/dimitriy-tolstikov/assistent-inbox:demo
     build: .
     restart: unless-stopped
     logging: *logging
@@ -32,7 +34,6 @@ services:
     environment: *common-env
     volumes:
       - inbox-data:/data
-      - ./ui/dist:/app/ui/dist:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')"]
       interval: 15s
@@ -49,6 +50,7 @@ services:
     networks: [inbox-net, edge]
 
   worker:
+    image: ghcr.io/dimitriy-tolstikov/assistent-inbox:demo
     build: .
     command: python -m inbox_demo.worker --interval 3
     restart: unless-stopped

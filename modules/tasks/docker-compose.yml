@@ -14,7 +14,7 @@ services:
   # Миграции — из worker-образа (там полный pnpm install, prisma CLI работает);
   # в app-образе entrypoint с npx prisma не работает (pnpm-раскладка), поэтому app стартует напрямую.
   migrate:
-    image: portal/tasks-worker:wave1
+    image: ghcr.io/dimitriy-tolstikov/taskmanager-worker:demo
     entrypoint: ["npx", "prisma", "migrate", "deploy"]
     restart: "no"
     logging: *logging
@@ -23,7 +23,7 @@ services:
     networks: [tasks-net, pg-net]
 
   app:
-    image: portal/tasks-app:wave1
+    image: ghcr.io/dimitriy-tolstikov/taskmanager-app:demo
     build:
       context: .
       dockerfile: Dockerfile
@@ -54,7 +54,7 @@ services:
     networks: [tasks-net, pg-net, edge]
 
   worker:
-    image: portal/tasks-worker:wave1
+    image: ghcr.io/dimitriy-tolstikov/taskmanager-worker:demo
     build:
       context: .
       dockerfile: worker/Dockerfile
