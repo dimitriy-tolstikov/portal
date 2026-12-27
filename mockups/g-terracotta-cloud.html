@@ -89,7 +89,7 @@ h2{font-size:34px;line-height:1.25;margin:0 0 10px;font-weight:750;text-align:ce
 .flowline .arr2{align-self:center;color:var(--accent);font-weight:700;font-size:22px;padding:0 10px}
 .footnote{font-size:17px;color:var(--muted);border-top:1px dotted var(--line);padding-top:14px;margin-top:30px;max-width:680px}
 /* принципы */
-.guarantees{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:30px}
+.guarantees{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:30px}
 .guarantee{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px 22px;transition:transform .35s cubic-bezier(.22,.61,.36,1)}
 .guarantee:hover{transform:translateY(-4px)}
 .guarantee h3{font-size:20px;margin:12px 0 8px;font-weight:650;text-align:left}
@@ -231,10 +231,10 @@ tolstik.dev</a>
 
 <main class="wrap">
 <div class="facts" aria-label="Коротко о портале">
-<div class="fact"><div class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="8" y="10" width="32" height="10" rx="3"/><rect x="8" y="24" width="32" height="10" rx="3"/><path d="M13 15h.01M13 29h.01" stroke-width="3.4" stroke-linecap="round"/></svg></div><div class="body"><b>4 проекта</b><span>задачи, поддержка, мессенджер и склад — на одном сервере</span></div></div>
-<div class="fact"><div class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="8" y="8" width="32" height="32" rx="4"/><path d="M8 18h32M18 18v22"/></svg></div><div class="body"><b>80 / 443</b><span>единственные порты, открытые наружу. Остальное — внутри</span></div></div>
-<div class="fact"><div class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><ellipse cx="24" cy="12" rx="14" ry="5"/><path d="M10 12v24c0 2.8 6.3 5 14 5s14-2.2 14-5V12"/><path d="M10 24c0 2.8 6.3 5 14 5s14-2.2 14-5"/></svg></div><div class="body"><b>PG 16 · SQLite</b><span>общий PostgreSQL у трёх модулей, у Messenger своя база</span></div></div>
-<div class="fact"><div class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M38 8C39 18 36 27 28 33L14 42l3-11C22 23 30 15 38 8z"/><circle cx="30" cy="17" r="3.4"/></svg></div><div class="body"><b>Демо онлайн</b><span>ничего ставить не нужно — открыл ссылку и смотришь</span></div></div>
+<div class="fact"><div class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M20 17l12 7-12 7z"/></svg></div><div class="body"><b>Откройте демо</b><span>четыре живых проекта по ссылкам ниже — устанавливать ничего не нужно</span></div></div>
+<div class="fact"><div class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M17 15L7 24l10 9M31 15l10 9-10 9"/></svg></div><div class="body"><b>Посмотрите код</b><span>у трёх проектов исходники открыты — можно изучить, как они устроены</span></div></div>
+<div class="fact"><div class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="24" cy="24" r="16"/><path d="M8 24h32M24 8c5 5 5 27 0 32M24 8c-5 5-5 27 0 32"/></svg></div><div class="body"><b>Каждый — по своему адресу</b><span>tasks., support., inbox. и warehouse. — все под одним доменом tolstik.dev</span></div></div>
+<div class="fact"><div class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="24" cy="17" r="7"/><path d="M10 40c2.5-8 8-12 14-12s11.5 4 14 12"/></svg></div><div class="body"><b>Зайдите гостем</b><span>демо запускаются без регистрации — вход одной кнопкой на портале</span></div></div>
 </div>
 
 <section id="plans" aria-labelledby="plans-title">
@@ -338,23 +338,20 @@ tolstik.dev</a>
 </section>
 
 <section aria-labelledby="guarantees-title">
-<h2 id="guarantees-title">Что я обещаю честно</h2>
+<h2 id="guarantees-title">Вход и данные</h2>
+<p class="lead-in">Как устроен доступ к демо — без лишних обещаний:</p>
 <div class="guarantees">
 <div class="guarantee">
-<svg class="g-ico" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="20" cy="20" r="15"/><path d="M13 20.5l5 5 9-11"/></svg>
-<h3>Код заказчика — заказчику</h3><p>Работа, сделанная по договору, принадлежит заказчику. Это не обсуждается.</p>
+<svg class="g-ico" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="17" cy="17" r="7"/><path d="M5 36c1.8-6.5 6-9.5 12-9.5 3 0 5.5 1 7.5 2.5M24 24l9 9M29 29l4-4M27 33l3-3"/></svg>
+<h3>Гостевой вход</h3><p>Демо запускаются гостем — без регистрации и личных данных. Никаких форм «оставьте телефон».</p>
 </div>
 <div class="guarantee">
-<svg class="g-ico" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="6" y="6" width="28" height="28"/><path d="M13 20h14M20 13v14"/></svg>
-<h3>Ничего выдуманного</h3><p>Сценарии на этой странице — примеры. Работающие демо — настоящие программы по ссылкам выше.</p>
+<svg class="g-ico" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="5" width="20" height="20" rx="4"/><rect x="15" y="15" width="20" height="20" rx="4" fill="#fff"/><path d="M21 25h.01M25 25h.01" stroke-width="3" stroke-linecap="round"/></svg>
+<h3>Своя сессия у каждого проекта</h3><p>Портал лишь приводит гостя к приложению. Вход и данные у каждого проекта свои — они не смешиваются.</p>
 </div>
 <div class="guarantee">
 <svg class="g-ico" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 5l12 5v9c0 8-5.5 13.5-12 16C13.5 32.5 8 27 8 19V10z"/><path d="M14 20l4.5 4.5L27 16"/></svg>
-<h3>Порты наружу закрыты</h3><p>Снаружи видны только 80 и 443. Программы слушают внутри сервера и наружу не торчат.</p>
-</div>
-<div class="guarantee">
-<svg class="g-ico" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="20" cy="20" r="14"/><path d="M20 13v7l5 3"/></svg>
-<h3>Демо без установки</h3><p>Не нужно ничего ставить и настраивать — открыл ссылку и посмотрел, как работает.</p>
+<h3>Всё на одном домене</h3><p>Адреса легко проверить: tasks., support., inbox., warehouse. — всё под tolstik.dev, без чужих доменов.</p>
 </div>
 </div>
 </section>
