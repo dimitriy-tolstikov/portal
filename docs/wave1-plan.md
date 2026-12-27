@@ -75,7 +75,7 @@
 
 ## Проверка в конце
 
-- [x] `docker ps` на сервере: все сервисы up/healthy (tasks-worker — после пересборки с `lib/`)
+- [x] `docker ps` на сервере: все сервисы up/healthy (tasks-worker пересобран с `lib/`+`tsconfig.json`, волны тикают)
 - [x] `docker stats`: суммарный idle ≈ 0,36 ГБ при лимитах сервисов (≤ 3,5 ГБ по плану)
 - [x] Каждый поддомен открывается по HTTPS, сертификаты Let's Encrypt валидны
 - [x] Демо-логин/данные работают в каждом модуле (warehouse: admin+JWT; tasks: demo@; support: сид-диалог; inbox: очередь done)
