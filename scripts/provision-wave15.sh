@@ -12,7 +12,8 @@ cd "$(dirname "$0")/.."
 set -a; . ./.env; set +a
 
 pw_from() { # pw_from <envfile> <var> — значение VAR из env-файла модуля, если не задано в окружении
-  local file="$1" var="$2" current="${!var:-}"
+  local file="$1" var="$2" current=""
+  current=$(printenv "$var" || true)
   if [ -z "$current" ] && [ -f "$file" ]; then
     current=$(grep -E "^${var}=" "$file" | tail -1 | cut -d= -f2- || true)
   fi
@@ -25,16 +26,10 @@ BILLING_PW=$(pw_from /opt/billing/.env BILLING_DB_PASSWORD)
 
 provision() { # provision <db> <user> <password>
   local db="$1" user="$2" pw="$3"
-  docker exec -i -e PW="$pw" portal-postgres-1 psql -U "${POSTGRES_USER:-portal}" -d "${POSTGRES_DB:-portal}" -v ON_ERROR_STOP=1 <<SQL
-DO \$\$
-BEGIN
-  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '$user') THEN
-    EXECUTE format('CREATE ROLE %I LOGIN PASSWORD %L', '$user', :'PW');
-  ELSE
-    EXECUTE format('ALTER ROLE %I WITH LOGIN PASSWORD %L', '$user', :'PW');
-  END IF;
-END
-\$\$;
+  docker exec -i portal-postgres-1 psql -U "${POSTGRES_USER:-portal}" -d "${POSTGRES_DB:-portal}" -v ON_ERROR_STOP=1 -v PW="$pw" <<SQL
+SELECT format('CREATE ROLE %I LOGIN PASSWORD %L', '$user', :'PW')
+WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '$user')\gexec
+ALTER ROLE $user WITH LOGIN PASSWORD :'PW';
 SELECT 'CREATE DATABASE $db OWNER $user'
 WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '$db')\gexec
 GRANT ALL ON DATABASE $db TO $user;
