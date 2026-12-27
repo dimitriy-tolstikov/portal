@@ -140,21 +140,52 @@ def logout(req: Request):
     return resp
 
 
+def current_user(req: Request):
+    """(id, name) гостя по куке сессии или None; заодно обновляет last_seen."""
+    token = req.cookies.get(COOKIE_NAME)
+    if not token:
+        return None
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("""
+            SELECT u.id, u.name FROM guest_sessions s
+            JOIN guest_users u ON u.id = s.user_id
+            WHERE s.token_hash = %s AND s.expires_at > now()
+        """, (hash_token(token),))
+        user = cur.fetchone()
+        if user:
+            cur.execute("UPDATE guest_users SET last_seen = now() WHERE id = %s", (str(user[0]),))
+    return user
+
+
+def cors_headers(req: Request) -> dict:
+    """Разрешаем /me только своим поддоменам и с credentials (кука .tolstik.dev)."""
+    origin = req.headers.get("origin", "")
+    if origin.endswith(f".{COOKIE_DOMAIN}"):
+        return {
+            "Access-Control-Allow-Origin": origin,
+            "Access-Control-Allow-Credentials": "true",
+            "Vary": "Origin",
+        }
+    return {}
+
+
+@app.get("/me")
+def me(req: Request):
+    """Имя текущего гостя для портал-бара в модулях (браузерный fetch с кукой)."""
+    user = current_user(req)
+    if not user:
+        return JSONResponse({"error": "unauthorized"}, status_code=401, headers=cors_headers(req))
+    uid, name = str(user[0]), user[1]
+    return JSONResponse(
+        {"id": uid, "name": name, "email": f"{name}@guest.tolstik.dev"},
+        headers=cors_headers(req),
+    )
+
+
 @app.get("/authz")
 def authz(req: Request):
     """forwardAuth для Traefik: 200 + заголовки пользователя или 302 на /login?rd=..."""
-    token = req.cookies.get(COOKIE_NAME)
-    user = None
-    if token:
-        with db() as conn, conn.cursor() as cur:
-            cur.execute("""
-                SELECT u.id, u.name FROM guest_sessions s
-                JOIN guest_users u ON u.id = s.user_id
-                WHERE s.token_hash = %s AND s.expires_at > now()
-            """, (hash_token(token),))
-            user = cur.fetchone()
-            if user:
-                cur.execute("UPDATE guest_users SET last_seen = now() WHERE id = %s", (str(user[0]),))
+    user = current_user(req)
     if not user:
         proto = req.headers.get("x-forwarded-proto", "https")
         host = req.headers.get("x-forwarded-host", "tasks." + COOKIE_DOMAIN)

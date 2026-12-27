@@ -41,7 +41,7 @@ a:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-
 }
 .skip:focus { left: 8px; top: 8px; }
 
-.header { position: sticky; top: 0; z-index: 5; backdrop-filter: blur(10px);
+.header { position: sticky; top: 44px; z-index: 5; backdrop-filter: blur(10px);
   background: rgba(13, 17, 23, .82); border-bottom: 1px solid var(--line); }
 .header-in { display: flex; justify-content: space-between; align-items: center; height: 60px; gap: 16px; }
 .header nav { display: flex; gap: 22px; flex-wrap: wrap; }

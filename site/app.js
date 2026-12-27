@@ -16,6 +16,7 @@ for (const m of MODULES) {
   a.className = 'card' + (live ? '' : ' is-disabled');
   a.href = `https://${m.sub}.${base}${m.path || '/'}`;
   if (!live) a.setAttribute('aria-disabled', 'true');
+  a.setAttribute('data-portal-nav', m.name);
   const badge = live
     ? '<span class="badge is-live">доступен</span>'
     : '<span class="badge is-soon">подключается</span>';

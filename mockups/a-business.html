@@ -71,6 +71,26 @@ footer{border-top:1px solid var(--line);margin-top:54px}
 section{padding-top:42px}
 .intro{padding-top:42px}
 }
+
+/* --- панель палитры (инструмент подбора, не часть макета) --- */
+.theme-btn{position:fixed;right:18px;bottom:18px;z-index:50;background:var(--accent);color:#fff;border:none;padding:13px 20px;font:600 17px system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.theme-btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.theme-panel{position:fixed;right:18px;bottom:72px;z-index:50;width:min(380px,calc(100vw - 32px));background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 16px 40px rgba(0,0,0,.22);padding:20px;display:none}
+.theme-panel.open{display:block}
+.theme-panel h2{font-size:20px;margin:0 0 4px}
+.theme-panel h2::before{display:none}
+.theme-panel p{font-size:15px;color:var(--muted);margin:0 0 14px}
+.swatches{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.swatches button{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;font:600 15px system-ui,sans-serif;cursor:pointer;text-align:left}
+.swatches button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.swatches .dots{display:flex}
+.swatches .dots i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.25);margin-left:-5px}
+.swatches .dots i:first-child{margin-left:0}
+.custom{display:grid;grid-template-columns:1fr auto;gap:10px 14px;align-items:center;font-size:16px;margin-bottom:16px}
+.custom input[type=color]{width:52px;height:38px;border:1px solid var(--line);padding:2px;background:var(--bg);cursor:pointer}
+.theme-out{font:14px ui-monospace,monospace;background:var(--soft);border:1px solid var(--line);padding:10px 12px;word-break:break-all;margin-bottom:12px}
+.theme-copy{background:var(--accent);color:#fff;border:none;padding:11px 18px;font:600 16px system-ui,sans-serif;cursor:pointer;width:100%}
+.theme-copy:focus-visible,.custom input:focus-visible,.swatches button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 </style></head><body>
 <header class="top"><div class="wrap top-in">
 <a class="wordmark" href="#top">tolstik<em>.dev</em></a>
@@ -201,4 +221,74 @@ section{padding-top:42px}
 <span>tolstik.dev — портал проектов</span>
 <span>обновлено в декабре 2026</span>
 </div></footer>
+
+<button class="theme-btn" id="themeBtn" aria-expanded="false" aria-controls="themePanel">🎨 Цвета</button>
+<div class="theme-panel" id="themePanel" role="group" aria-label="Настройка палитры">
+<h2>Палитра страницы</h2>
+<p>Выберите пресет или покрутите свои цвета — страница перекрасится сразу. Потом нажмите «Скопировать палитру» и пришлите мне текст.</p>
+<div class="swatches" id="swatches"></div>
+<div class="custom">
+<label for="cAccent">Акцент (ссылки, кнопки)</label><input type="color" id="cAccent" value="#175e3a">
+<label for="cBg">Фон страницы</label><input type="color" id="cBg" value="#ffffff">
+<label for="cInk">Текст</label><input type="color" id="cInk" value="#1b1e1c">
+<label for="cSoft">Мягкие подложки</label><input type="color" id="cSoft" value="#f5f7f5">
+</div>
+<div class="theme-out" id="themeOut"></div>
+<button class="theme-copy" id="themeCopy">Скопировать палитру</button>
+</div>
+<script>
+var PRESETS=[
+ {name:"Зелёный (v4)",bg:"#ffffff",soft:"#f5f7f5",ink:"#1b1e1c",muted:"#4c554e",line:"#dde3dd",accent:"#175e3a",accentSoft:"#eaf3ec"},
+ {name:"Графит + мята",bg:"#0b0f12",soft:"#12181d",ink:"#e9f1ed",muted:"#9db3a8",line:"#243029",accent:"#2ee6a8",accentSoft:"#123526"},
+ {name:"Индиго + золото",bg:"#faf9f6",soft:"#f3f0e7",ink:"#1a1b24",muted:"#555a68",line:"#e2ded2",accent:"#3d3a78",accentSoft:"#eeeefa"},
+ {name:"Техно-синий",bg:"#f4f7fb",soft:"#e8eef6",ink:"#16222e",muted:"#46586a",line:"#d3dde8",accent:"#0b5cad",accentSoft:"#e3effc"},
+ {name:"Терракот",bg:"#fdf8f2",soft:"#f7ead9",ink:"#2b1d13",muted:"#6d5b4a",line:"#ead9c3",accent:"#9a3b12",accentSoft:"#fae8d8"},
+ {name:"Слива",bg:"#fbf7fa",soft:"#f4e8f1",ink:"#291a26",muted:"#654f61",line:"#e6d5e0",accent:"#6d2160",accentSoft:"#f6e3f1"},
+ {name:"Океан",bg:"#f2f7f7",soft:"#e1efee",ink:"#14292b",muted:"#48625f",line:"#cfe0dc",accent:"#0f5e63",accentSoft:"#ddefee"},
+ {name:"Бордо",bg:"#fbf5f5",soft:"#f6e8e8",ink:"#2b1719",muted:"#6e4c4f",line:"#ecd8da",accent:"#7f1d2d",accentSoft:"#f7e0e3"}
+];
+var root=document.documentElement, cur={};
+function apply(p,label){
+  cur=p;
+  root.style.setProperty("--bg",p.bg); root.style.setProperty("--soft",p.soft);
+  root.style.setProperty("--ink",p.ink); root.style.setProperty("--muted",p.muted);
+  root.style.setProperty("--line",p.line); root.style.setProperty("--accent",p.accent);
+  root.style.setProperty("--accent-soft",p.accentSoft);
+  document.getElementById("cAccent").value=p.accent;
+  document.getElementById("cBg").value=p.bg;
+  document.getElementById("cInk").value=p.ink;
+  document.getElementById("cSoft").value=p.soft;
+  document.getElementById("themeOut").textContent=label+" | bg "+p.bg+" | soft "+p.soft+" | ink "+p.ink+" | muted "+p.muted+" | line "+p.line+" | accent "+p.accent+" | accentSoft "+p.accentSoft;
+  document.querySelectorAll("#swatches button").forEach(function(b){b.setAttribute("aria-pressed", b.dataset.name===label?"true":"false")});
+  try{localStorage.setItem("portal-theme",JSON.stringify({p:p,label:label}))}catch(e){}
+}
+var box=document.getElementById("swatches");
+PRESETS.forEach(function(p){
+  var b=document.createElement("button"); b.type="button"; b.dataset.name=p.name; b.setAttribute("aria-pressed","false");
+  b.innerHTML='<span class="dots"><i style="background:'+p.bg+'"></i><i style="background:'+p.accent+'"></i><i style="background:'+p.ink+'"></i></span>'+p.name;
+  b.onclick=function(){apply(p,p.name)};
+  box.appendChild(b);
+});
+["cAccent","cBg","cInk","cSoft"].forEach(function(id){
+  document.getElementById(id).addEventListener("input",function(){
+    var p=Object.assign({},cur);
+    p.accent=document.getElementById("cAccent").value;
+    p.bg=document.getElementById("cBg").value;
+    p.ink=document.getElementById("cInk").value;
+    p.soft=document.getElementById("cSoft").value;
+    apply(p,"Своя");
+  });
+});
+var btn=document.getElementById("themeBtn"), panel=document.getElementById("themePanel");
+btn.onclick=function(){var open=panel.classList.toggle("open"); btn.setAttribute("aria-expanded",open)};
+document.getElementById("themeCopy").onclick=function(){
+  var txt=document.getElementById("themeOut").textContent;
+  if(navigator.clipboard){navigator.clipboard.writeText(txt)} 
+  this.textContent="Палитра скопирована ✓"; var b=this; setTimeout(function(){b.textContent="Скопировать палитру"},1800);
+};
+try{
+  var saved=JSON.parse(localStorage.getItem("portal-theme")||"null");
+  if(saved&&saved.p){apply(saved.p,saved.label)}else{apply(PRESETS[0],PRESETS[0].name)}
+}catch(e){apply(PRESETS[0],PRESETS[0].name)}
+</script>
 </body></html>
