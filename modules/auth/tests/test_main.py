@@ -112,7 +112,45 @@ def test_guest_create_limiter_blocks_after_limit(client):
         follow_redirects=False,
     )
     assert resp.status_code == 429
-    assert "too many" in resp.text
+    assert "text/html" in resp.headers["content-type"]
+    assert "Слишком много попыток" in resp.text
+
+
+def test_guest_create_full_returns_human_readable_503(client, monkeypatch):
+    class FakeCursor:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def execute(self, *args):
+            pass
+
+        def fetchone(self):
+            return (main.MAX_GUESTS,)
+
+    class FakeConn:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def cursor(self):
+            return FakeCursor()
+
+    monkeypatch.setattr(main, "db", lambda: FakeConn())
+    resp = client.post(
+        "/login",
+        data={"rd": DEFAULT_RD},
+        headers={"x-forwarded-for": "198.51.100.31"},
+        follow_redirects=False,
+    )
+    assert resp.status_code == 503
+    assert "text/html" in resp.headers["content-type"]
+    assert "Демо сейчас переполнено" in resp.text
+    assert "demo is full" not in resp.text
 
 
 def test_guest_create_limiter_is_per_ip(client):
@@ -203,6 +241,16 @@ def test_login_page_svg_xss_payload_stays_inside_attribute(client):
     assert '"><svg' not in resp.text
     assert "<svg" not in resp.text
     assert '&quot;&gt;&lt;svg onload=alert(1)&gt;' in resp.text
+
+
+def test_login_page_uses_portal_palette(client):
+    resp = client.get("/login")
+    assert resp.status_code == 200
+    assert "#fffaf4" in resp.text  # фон портала
+    assert "border-radius:26px" in resp.text  # карточка
+    assert "#9a3b12" in resp.text and "#e8710a" in resp.text  # кнопка «Начать демо»
+    assert "border-radius:999px" in resp.text  # кнопка-пилюля
+    assert "#0d1117" not in resp.text and "#58a6ff" not in resp.text  # не тёмная GitHub-тема
 
 
 def test_login_page_uses_safe_rd(client):

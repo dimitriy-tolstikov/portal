@@ -136,25 +136,58 @@ def healthz():
     return {"status": "ok"}
 
 
+_PAGE_CSS = """
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#fffaf4;color:#2b1d13;
+display:grid;place-items:center;min-height:100vh;margin:0;padding:20px;box-sizing:border-box}
+.card{background:#fff;border:1px solid #ead9c3;border-radius:26px;padding:32px;max-width:420px;width:100%;
+box-shadow:0 18px 48px rgba(95,36,16,.14)}
+h2{margin:0 0 12px;font-size:24px;line-height:1.25}
+p{margin:0 0 14px;line-height:1.5}
+small{color:#6d5b4a}
+button,.btn{background:linear-gradient(90deg,#9a3b12,#e8710a);color:#fffaf4;border:0;border-radius:999px;
+padding:14px 24px;font:inherit;font-weight:700;cursor:pointer;width:100%;box-sizing:border-box;
+display:block;text-align:center;text-decoration:none}
+button:hover,.btn:hover{background:#e8710a}
+button:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid #9a3b12;outline-offset:2px}
+a{color:#9a3b12}
+""".strip()
+
+
+def _html_page(title: str, inner: str, status_code: int = 200) -> HTMLResponse:
+    return HTMLResponse(
+        f"""<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>{html.escape(title, quote=True)}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>{_PAGE_CSS}</style></head>
+<body><div class="card">{inner}</div></body></html>""",
+        status_code=status_code,
+    )
+
+
+def _message_page(heading: str, text: str, status_code: int) -> HTMLResponse:
+    """Человекочитаемая страница ошибки вместо сырого JSON (429/503 на POST /login)."""
+    inner = (
+        f"<h2>{html.escape(heading)}</h2>"
+        f"<p>{html.escape(text)}</p>"
+        f'<p><a class="btn" href="https://portal.{html.escape(COOKIE_DOMAIN, quote=True)}/">На портал</a></p>'
+        f'<p><small>Или <a href="/login">попробуйте ещё раз</a> чуть позже.</small></p>'
+    )
+    return _html_page(f"Portal — {heading}", inner, status_code=status_code)
+
+
 @app.get("/login", response_class=HTMLResponse)
 def login_page(rd: str | None = None):
     target = safe_rd(rd)
-    return f"""<!doctype html>
-<html lang="ru"><head><meta charset="utf-8">
-<title>Portal — гостевой доступ</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<style>body{{font-family:system-ui,sans-serif;background:#0d1117;color:#e6edf3;display:grid;place-items:center;min-height:100vh;margin:0}}
-.card{{background:#161b22;border:1px solid #30363d;border-radius:14px;padding:28px;max-width:420px}}
-button{{background:#58a6ff;border:0;border-radius:10px;padding:12px 20px;font-weight:700;cursor:pointer;width:100%}}
-small{{color:#9aa7b4}}</style></head>
-<body><div class="card">
+    inner = f"""
 <h2>Демо-доступ без регистрации</h2>
 <p>Создадим гостевой аккаунт и изолированную песочницу: ваши задачи и диалоги не увидит никто другой.</p>
 <p><small>Песочница живёт {html.escape(str(SESSION_DAYS), quote=True)} дн. без активности, затем удаляется автоматически.</small></p>
 <form method="post" action="/login">
 <input type="hidden" name="rd" value="{html.escape(target, quote=True)}">
 <button type="submit">Начать демо</button>
-</form></div></body></html>"""
+</form>"""
+    return _html_page("Portal — гостевой доступ", inner)
 
 
 @app.post("/login")
@@ -164,7 +197,11 @@ async def login(req: Request):
     hits = [t for t in _create_log.get(ip, []) if now - t < 3600]
     if len(hits) >= CREATE_PER_IP_PER_HOUR:
         log_event("rate_limited", client_ip=ip, limit=CREATE_PER_IP_PER_HOUR)
-        return JSONResponse({"error": "too many creations, try later"}, status_code=429)
+        return _message_page(
+            "Слишком много попыток",
+            "Похоже, вы недавно уже создавали гостевой аккаунт. Подождите немного и попробуйте ещё раз.",
+            status_code=429,
+        )
     form = await req.form()
     target = safe_rd(str(form.get("rd", "")))
 
@@ -175,7 +212,12 @@ async def login(req: Request):
         cur.execute("SELECT count(*) FROM guest_users")
         if cur.fetchone()[0] >= MAX_GUESTS:
             log_event("login_denied", reason="demo_full", client_ip=ip)
-            return JSONResponse({"error": "demo is full, try later"}, status_code=503)
+            return _message_page(
+                "Демо сейчас переполнено",
+                "Все гостевые песочницы временно заняты. Попробуйте чуть позже — старые песочницы "
+                "удаляются автоматически.",
+                status_code=503,
+            )
         cur.execute("INSERT INTO guest_users (id, name) VALUES (%s, %s)", (str(user_id), name))
         cur.execute(
             "INSERT INTO guest_sessions (token_hash, user_id, expires_at) VALUES (%s, %s, now() + (%s || ' days')::interval)",

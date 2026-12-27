@@ -1,0 +1,64 @@
+/* Общая тема портала: канонические --pt-* переменные и маппинг распространённых
+   имён переменных приложений на них. Подключается site/portal-theme.js на
+   <html data-portal-theme>. Агрессивно чужие классы не переопределяем. */
+html[data-portal-theme] {
+  color-scheme: light;
+
+  --pt-bg: #fffaf4;
+  --pt-soft: #f7ead9;
+  --pt-accent-soft: #fae8d8;
+  --pt-ink: #2b1d13;
+  --pt-muted: #6d5b4a;
+  --pt-line: #ead9c3;
+  --pt-accent: #9a3b12;
+  --pt-accent-dark: #7c2e0d;
+  --pt-accent-deep: #5f2410;
+  --pt-cta: #e8710a;
+  --pt-ok: #3f7a34;
+  --pt-danger: #a81e3c;
+
+  /* Маппинг имён переменных приложений на канонические --pt-* */
+  --bg: var(--pt-bg);
+  --background: var(--pt-bg);
+  --surface: var(--pt-bg);
+  --card: var(--pt-bg);
+  --text: var(--pt-ink);
+  --fg: var(--pt-ink);
+  --ink: var(--pt-ink);
+  --ink-color: var(--pt-ink);
+  --color: var(--pt-ink);
+  --muted: var(--pt-muted);
+  --primary: var(--pt-accent);
+  --accent: var(--pt-accent);
+  --color-primary: var(--pt-accent);
+  --border: var(--pt-line);
+  --line: var(--pt-line);
+  --border-color: var(--pt-line);
+
+  scrollbar-color: var(--pt-accent) var(--pt-soft);
+}
+
+html[data-portal-theme] ::selection {
+  background: var(--pt-accent-soft);
+  color: var(--pt-accent-deep);
+}
+
+html[data-portal-theme] ::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+html[data-portal-theme] ::-webkit-scrollbar-track {
+  background: var(--pt-soft);
+}
+
+html[data-portal-theme] ::-webkit-scrollbar-thumb {
+  background: var(--pt-accent);
+  border: 3px solid var(--pt-soft);
+  border-radius: 8px;
+}
+
+html[data-portal-theme] :focus-visible {
+  outline: 3px solid #9a3b12;
+  outline-offset: 2px;
+}
