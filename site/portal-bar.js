@@ -40,6 +40,71 @@ window.__portalBarLoaded = true;
   var nameOf = {};
   MODULES.forEach(function (m) { nameOf[m.sub] = m.name; });
 
+  /* --- экран загрузки: создаём РАНО (сразу при исполнении скрипта, defer — DOM уже есть),
+     до window load и до init(): иначе перехода не видно, а после load он ещё и виснет. --- */
+  var NAV_KEY = 'portal-nav-at';
+  var cameViaPortal = false;
+  try {
+    var navAt = parseInt(sessionStorage.getItem(NAV_KEY) || '0', 10);
+    if (navAt && Date.now() - navAt < 30000) { cameViaPortal = true; sessionStorage.removeItem(NAV_KEY); }
+  } catch (e) {}
+  var loader = null, loaderText = null, failsafeTimer = null;
+  var LOADER_CSS = '#portal-loading{position:fixed;inset:0;z-index:2147483001;display:none;place-items:center;' +
+    'background:rgba(95,36,16,.94);color:#fdeeda;font:16px/1.4 system-ui,sans-serif;text-align:center}' +
+    '#portal-loading.on{display:grid}' +
+    '#portal-loading .pl-spin{width:44px;height:44px;margin:0 auto 14px;border-radius:50%;will-change:transform;' +
+    'border:4px solid rgba(253,238,218,.35);border-top-color:#ffc79b;animation:pl-rot .8s linear infinite}' +
+    '@keyframes pl-rot{to{transform:rotate(360deg)}}';
+  function ensureLoader() {
+    if (loader) return loader;
+    var st = document.getElementById('portal-loading-style');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'portal-loading-style';
+      st.textContent = LOADER_CSS;
+      (document.head || document.documentElement).appendChild(st);
+    }
+    loader = document.getElementById('portal-loading');
+    if (!loader) {
+      loader = document.createElement('div');
+      loader.id = 'portal-loading';
+      loader.setAttribute('role', 'status');
+      loader.innerHTML = '<div><div class="pl-spin" aria-hidden="true"></div><div id="portal-loading-text">Загружаем…</div></div>';
+      document.body.appendChild(loader);
+    }
+    loaderText = loader.querySelector('#portal-loading-text');
+    return loader;
+  }
+  function showLoading(label) {
+    if (!document.body) return;
+    ensureLoader();
+    if (loaderText) loaderText.textContent = label ? 'Открываем «' + label + '»…' : 'Загружаем…';
+    loader.classList.add('on');
+    if (failsafeTimer) clearTimeout(failsafeTimer);
+    failsafeTimer = setTimeout(hideLoading, 8000); // failsafe от зависшего оверлея
+  }
+  function hideLoading() {
+    if (failsafeTimer) { clearTimeout(failsafeTimer); failsafeTimer = null; }
+    if (loader) loader.classList.remove('on');
+  }
+  /* Гасим оверлей, когда страница реально готова: load уже был (init после load) —
+     тогда просто ждём пары кадров (первый пейнт), иначе — события load. Раньше тут
+     вешался второй load-слушатель уже после load, он не срабатывал, и оверлей жил 8 c. */
+  function scheduleArrivalHide() {
+    function done() {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { setTimeout(hideLoading, 150); });
+      });
+    }
+    if (document.readyState === 'complete') done();
+    else window.addEventListener('load', done, { once: true });
+  }
+  window.addEventListener('pageshow', function (e) { if (e.persisted) hideLoading(); });
+  if (cameViaPortal) {
+    if (document.body) { showLoading(nameOf[current]); scheduleArrivalHide(); }
+    else document.addEventListener('DOMContentLoaded', function () { showLoading(nameOf[current]); scheduleArrivalHide(); }, { once: true });
+  }
+
   function init() {
   if (document.getElementById('portal-bar')) return;
   /* --- стили --- */
@@ -84,33 +149,14 @@ window.__portalBarLoaded = true;
   document.head.appendChild(style);
   document.documentElement.classList.add('portal-bar-on');
 
-  /* --- экран загрузки --- */
-  var loader = document.createElement('div');
-  loader.id = 'portal-loading';
-  loader.setAttribute('role', 'status');
-  loader.innerHTML = '<div><div class="pl-spin" aria-hidden="true"></div><div id="portal-loading-text">Загружаем…</div></div>';
-  document.body.appendChild(loader);
-  var loaderText = loader.querySelector('#portal-loading-text');
-  function showLoading(label) {
-    loaderText.textContent = label ? 'Открываем «' + label + '»…' : 'Загружаем…';
-    loader.classList.add('on');
-  }
-  function hideLoading() { loader.classList.remove('on'); }
-  // Возврат по Back из bfcache: гасим оверлей, чтобы не остался висеть.
-  window.addEventListener('pageshow', function (e) { if (e.persisted) hideLoading(); });
-
-  var NAV_KEY = 'portal-nav-at';
+  /* --- экран загрузки: узел мог создать ранний бутстрап выше — переиспользуем его --- */
+  ensureLoader();
   function markNav() { try { sessionStorage.setItem(NAV_KEY, String(Date.now())); } catch (e) {} }
-  // Мы пришли по переходу из другого модуля: показываем оверлей до полной загрузки этой страницы.
-  var cameViaPortal = false;
-  try {
-    var at = parseInt(sessionStorage.getItem(NAV_KEY) || '0', 10);
-    if (at && Date.now() - at < 30000) { cameViaPortal = true; sessionStorage.removeItem(NAV_KEY); }
-  } catch (e) {}
+  // Мы пришли по переходу из другого модуля: оверлей уже показан ранним бутстрапом,
+  // здесь только перепоказываем (на случай, если фреймворк снёс узел) и планируем гашение.
   if (cameViaPortal) {
     showLoading(nameOf[current]);
-    window.addEventListener('load', function () { setTimeout(hideLoading, 250); });
-    setTimeout(hideLoading, 8000); // failsafe
+    scheduleArrivalHide();
   }
 
   /* --- шапка --- */
@@ -143,20 +189,30 @@ window.__portalBarLoaded = true;
     if (e.key === 'Escape') { menu.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }
   });
 
-  /* --- перехват навигации к другим поддоменам: сразу оверлей --- */
+  /* --- перехват навигации к другим поддоменам: оверлей + короткая задержка ---
+     Без задержки браузер уходит на следующий origin в тот же тик и не успевает
+     перерисовать кадр: спиннер на уходящей странице не виден вовсе. */
+  var navPending = false;
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target.closest ? e.target.closest('a[href]') : null;
     if (!a) return;
+    if (a.target && a.target !== '_self') return; // новая вкладка — оверлей в этой не нужен
+    if (a.hasAttribute('download')) return;
     var href = a.getAttribute('href') || '';
     if (href.charAt(0) === '#') return;
     var url;
     try { url = new URL(a.href, location.href); } catch (err) { return; }
     if (url.hostname === location.hostname) return;
     if (!url.hostname.endsWith('.' + base)) return;
+    if (navPending) return;
+    navPending = true;
     var label = a.getAttribute('data-portal-nav') || nameOf[url.hostname.split('.')[0]] || url.hostname;
     markNav();
     showLoading(label);
+    e.preventDefault();
+    var target = url.href;
+    setTimeout(function () { location.href = target; }, 150);
   });
 
   /* --- пользователь --- */
