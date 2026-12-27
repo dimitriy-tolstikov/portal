@@ -1,143 +1,204 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8">
+<html lang="ru" id="top"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A+C · Бизнес и сценарии — Portal tolstik.dev</title>
-<meta name="description" content="Готовые модули для бизнеса в понятных сценариях: обращение клиента становится задачей, вопрос — ответом агента. Живое демо без установки.">
+<title>Мои проекты — tolstik.dev</title>
+<meta name="description" content="Четыре проекта tolstik.dev в одном месте: задачи, поддержка клиентов, мессенджер и склад. Что делает каждый и где посмотреть демо.">
 <style>
-:root{--bg:#f6f8fb;--surface:#fff;--ink:#16232f;--muted:#43566a;--line:#cfdce8;--accent:#0b5cad;--accent-bg:#e4effa;--ok:#0a7a4b;--scene:#fff7ec;--scene-line:#e8c88a}
+:root{--bg:#ffffff;--soft:#f5f7f5;--ink:#1b1e1c;--muted:#4c554e;--line:#dde3dd;--accent:#175e3a;--accent-soft:#eaf3ec}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;font:19px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-.wrap{max-width:1060px;margin:0 auto;padding:0 22px}
-a{color:var(--accent)}a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
-.header{background:var(--surface);border-bottom:1px solid var(--line)}
-.header-in{display:flex;justify-content:space-between;align-items:center;min-height:68px;gap:16px;flex-wrap:wrap}
-.logo{font-weight:800;font-size:23px;color:var(--ink);text-decoration:none}
-.logo span{color:var(--accent)}
-nav{display:flex;gap:26px;flex-wrap:wrap}nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:18px}
-.hero{padding:68px 0 34px;max-width:820px}
-.eyebrow{color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:17px;margin:0 0 16px}
-h1{font-size:clamp(38px,6vw,60px);line-height:1.12;margin:0 0 20px;letter-spacing:-.02em}
-.lead{color:var(--muted);font-size:23px;line-height:1.55;margin:0 0 32px;max-width:700px}
-.actions{display:flex;gap:14px;flex-wrap:wrap}
-.btn{display:inline-block;padding:16px 30px;border-radius:12px;font-weight:700;font-size:19px;text-decoration:none}
-.btn-p{background:var(--accent);color:#fff}.btn-g{background:var(--surface);border:2px solid var(--line);color:var(--ink)}
-.trust{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 10px;padding:0;list-style:none}
-.trust li{background:var(--accent-bg);border:1px solid var(--line);border-radius:99px;padding:10px 20px;font-size:17px;font-weight:600}
-section{padding:44px 0 8px}h2{font-size:34px;line-height:1.25;margin:0 0 12px}
-.sub{color:var(--muted);font-size:20px;max-width:760px;margin:0 0 24px}
-/* Сценарии */
-.scenes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
-.scene{background:var(--scene);border:2px solid var(--scene-line);border-radius:20px;padding:28px}
-.scene h3{margin:0 0 18px;font-size:24px;line-height:1.3}
-.steps{margin:0 0 18px;padding:0;list-style:none;counter-reset:step}
-.steps li{counter-increment:step;display:flex;gap:14px;align-items:flex-start;margin-bottom:14px;font-size:19px}
-.steps li::before{content:counter(step);flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:grid;place-items:center;font-size:18px;margin-top:2px}
-.scene p{margin:0;font-size:18px;color:var(--muted)}
-.note{margin:18px 0 0;font-size:17px;color:var(--muted)}
-/* Карточки модулей */
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
-.card{display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:28px;color:var(--ink);text-decoration:none}
-.card:hover{border-color:var(--accent)}
-.card .badge{align-self:flex-start;color:var(--ok);font-weight:700;font-size:17px}
-.card .badge::before{content:"● "}
-.card strong{font-size:24px}
-.card p{color:var(--muted);font-size:19px;margin:0;flex:1}
-.card .stack{font-size:17px;color:var(--muted)}
-.card .go{color:var(--accent);font-weight:700;font-size:19px}
-details{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px 28px;margin-top:20px;font-size:19px}
-summary{cursor:pointer;font-weight:700;font-size:20px}
-.arch{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap;margin-top:18px}
-.node{flex:1 1 180px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px;font-size:18px}
-.node span{display:block;color:var(--muted);font-size:17px}
-.arrow{align-self:center;color:var(--accent);font-weight:800;font-size:22px}
-.policy{background:var(--accent-bg);border:1px solid var(--line);border-radius:20px;padding:28px;font-size:19px}
-.policy p{margin:0}
-.footer{border-top:1px solid var(--line);margin-top:52px}
-.footer-in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:24px 0;font-size:17px;color:var(--muted)}
-@media(max-width:640px){.arrow{transform:rotate(90deg);margin:0 auto}.hero{padding:48px 0 24px}body{font-size:18px}}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+a{color:var(--accent)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+.top{border-bottom:1px solid var(--line)}
+.top-in{display:flex;justify-content:space-between;align-items:baseline;gap:16px 24px;flex-wrap:wrap;padding:20px 0 16px}
+.wordmark{font-weight:700;font-size:21px;color:var(--ink);text-decoration:none}
+.wordmark em{font-style:normal;color:var(--accent)}
+.top nav{display:flex;gap:24px;flex-wrap:wrap;font-size:18px}
+.top nav a{color:var(--ink);text-decoration:none}.top nav a:hover{text-decoration:underline}
+/* интро одним потоком, без колонок */
+.intro{padding:54px 0 4px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.16;margin:0 0 20px;font-weight:650}
+.intro p{color:var(--muted);margin:0 0 14px;max-width:680px}
+.intro p:last-child{margin-bottom:0}
+section{padding:52px 0 6px}
+h2{font-size:31px;line-height:1.25;margin:0 0 10px;font-weight:650}
+.lead-in{color:var(--muted);margin:0 0 6px;max-width:680px}
+/* сценарии */
+.story{margin-top:34px}
+.story h3{font-size:23px;margin:0 0 10px;font-weight:650}
+.story .ex{display:inline-block;font-size:17px;font-weight:600;color:var(--accent);border:1.5px solid var(--accent);padding:2px 10px;margin-left:10px;vertical-align:middle;background:#fff}
+.story p{margin:12px 0 0;color:var(--muted);max-width:680px}
+.chatline{display:flex;flex-direction:column;gap:10px;max-width:560px;margin-top:16px}
+.chatline .b{padding:12px 16px;font-size:18px;line-height:1.45;border:1px solid var(--line);background:var(--soft)}
+.chatline .b.from-client{align-self:flex-start}
+.chatline .b.from-op{align-self:flex-end;background:#fff}
+.chatline .arr{align-self:center;color:var(--accent);font-size:20px;line-height:1}
+.flowline{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin-top:18px}
+.flowline .step{flex:1 1 160px;border:1px solid var(--ink);padding:16px;background:#fff;font-size:18px;line-height:1.45}
+.flowline .step b{display:block;font-weight:650;margin-bottom:4px}
+.flowline .step .src{color:var(--accent)}
+.flowline .arr2{align-self:center;color:var(--accent);font-weight:700;font-size:22px;padding:0 10px}
+.footnote{font-size:17px;color:var(--muted);border-top:1px dotted var(--line);padding-top:14px;margin-top:30px;max-width:680px}
+</style>
+<style>
+/* проекты списком */
+.modules{list-style:none;margin:22px 0 0;padding:0}
+.modules li{display:grid;grid-template-columns:44px 1fr auto;gap:18px;align-items:start;border-top:1px solid var(--line);padding:26px 0}
+.modules li:last-child{border-bottom:1px solid var(--line)}
+.modules .glyph{width:40px;height:40px;color:var(--accent);margin-top:4px}
+.modules h3{font-size:24px;margin:0 0 6px;font-weight:650}
+.modules p{margin:0 0 6px;color:var(--muted);max-width:560px}
+.modules .meta{font-size:17px;color:var(--muted)}
+.modules .meta .dot{color:var(--accent);font-size:17px}
+.modules .go{align-self:center;font-size:19px;font-weight:600;text-decoration:none;border-bottom:2px solid var(--accent);padding-bottom:2px;white-space:nowrap}
+.modules .go:hover{border-bottom-width:3px}
+details{margin-top:20px;border:1px solid var(--line);padding:18px 22px;background:var(--soft)}
+summary{cursor:pointer;font-weight:650;font-size:20px}
+details p,details li{color:var(--muted)}
+details ul{padding-left:24px}
+.about{max-width:720px}
+.about p{margin:0 0 14px}
+.about p:last-child{margin-bottom:0}
+footer{border-top:1px solid var(--line);margin-top:54px}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:22px 0 36px;font-size:17px;color:var(--muted)}
+@media(max-width:600px){
+.modules li{grid-template-columns:40px 1fr}
+.modules .go{grid-column:2;justify-self:start}
+.flowline .arr2{transform:rotate(90deg);padding:8px 0;margin:0 auto}
+.flowline .step{flex-basis:100%}
+section{padding-top:42px}
+.intro{padding-top:42px}
+}
 </style></head><body>
-<header class="header"><div class="wrap header-in">
-<a class="logo" href="#">Portal<span>.</span></a>
-<nav aria-label="Основная навигация"><a href="#scenes">Сценарии</a><a href="#modules">Модули</a><a href="#about">О портале</a></nav>
+<header class="top"><div class="wrap top-in">
+<a class="wordmark" href="#top">tolstik<em>.dev</em></a>
+<nav aria-label="Основная навигация">
+<a href="#modules">Проекты</a>
+<a href="#scenes">Как проекты связаны</a>
+<a href="#how">Как устроено</a>
+<a href="#about">О портале</a>
+</nav>
 </div></header>
+
 <main class="wrap">
-<section class="hero">
-<p class="eyebrow">tolstik.dev · демо без установки</p>
-<h1>Готовые модули для бизнеса —<br>посмотрите живое демо</h1>
-<p class="lead">Задачи, поддержка клиентов, мессенджер и склад уже работают как отдельные сервисы
-за одним адресом. Откройте демо — устанавливать и настраивать ничего не нужно.</p>
-<div class="actions">
-<a class="btn btn-p" href="#scenes">Как это выглядит в работе</a>
-<a class="btn btn-g" href="#modules">Смотреть модули</a>
+<div class="intro">
+<h1>Мои проекты: задачи, поддержка, мессенджер и склад</h1>
+<p>Я собрал свои проекты в одном месте. Каждый из них — отдельная программа
+со своим адресом, но живут они на одном сервере, и открыть любой можно отсюда.</p>
+<p>Проще всего начать с демо: ссылки стоят прямо у каждого проекта ниже,
+устанавливать ничего не нужно.</p>
 </div>
-</section>
-<ul class="trust">
-<li>Один сервер — все сервисы рядом</li>
-<li>Каждый модуль — под своим адресом</li>
-<li>SSO — следующий слой поверх доступа</li>
+
+<section id="modules" aria-labelledby="modules-title">
+<h2 id="modules-title">Проекты</h2>
+<p class="lead-in">Четыре проекта волны 1. У каждого — назначение, стек и демо.</p>
+<ul class="modules">
+<li>
+<svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="5" width="30" height="30"/><path d="M12 21l6 6 11-13"/></svg>
+<div>
+<h3>TaskManager</h3>
+<p>Задачи, проекты и воркеры: полный цикл от инбокса до выполнения.</p>
+<p class="meta">tasks.tolstik.dev · Next.js + Prisma + PostgreSQL · <span class="dot">●</span> доступен · исходники открыты</p>
+</div>
+<a class="go" href="https://tasks.tolstik.dev/api/auth/guest">демо ↗</a>
+</li>
+<li>
+<svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 7h28v18H19l-8 7v-7H6z"/><path d="M13 15h14M13 20h9"/></svg>
+<div>
+<h3>AI-поддержка</h3>
+<p>Текстовый агент поддержки: ответы из базы знаний, поток SSE.</p>
+<p class="meta">support.tolstik.dev · FastAPI + PostgreSQL (RLS) + SSE · <span class="dot">●</span> доступен · исходники закрыты, демо доступно</p>
+</div>
+<a class="go" href="https://support.tolstik.dev/">демо ↗</a>
+</li>
+<li>
+<svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h30M5 12v16h30V12M5 12l10 8h10l10-8"/></svg>
+<div>
+<h3>Messenger</h3>
+<p>Сообщения из мессенджеров с LLM-подсказками для оператора.</p>
+<p class="meta">inbox.tolstik.dev · FastAPI + SQLite + воркер · <span class="dot">●</span> доступен · исходники открыты</p>
+</div>
+<a class="go" href="https://inbox.tolstik.dev/">демо ↗</a>
+</li>
+<li>
+<svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="6" y="6" width="12" height="12"/><rect x="22" y="6" width="12" height="12"/><rect x="6" y="22" width="12" height="12"/><path d="M22 28h12M28 22v12"/></svg>
+<div>
+<h3>Склад</h3>
+<p>Учёт товаров и остатков склада, роли и JWT-авторизация.</p>
+<p class="meta">warehouse.tolstik.dev · .NET 9 + React + PostgreSQL · <span class="dot">●</span> доступен · исходники открыты</p>
+</div>
+<a class="go" href="https://warehouse.tolstik.dev/">демо ↗</a>
+</li>
 </ul>
+</section>
 
 <section id="scenes" aria-labelledby="scenes-title">
-<h2 id="scenes-title">Как модули работают вместе</h2>
-<p class="sub">Не просто список сервисов, а знакомые рабочие ситуации — в трёх простых шагах.</p>
-<div class="scenes">
-<article class="scene">
-<h3>Клиент написал — задача появилась</h3>
-<ol class="steps">
-<li>Клиент пишет сообщение в мессенджер.</li>
-<li>Оператор видит сообщение с подсказкой помощника.</li>
-<li>Из обращения заводится задача и доводится до выполнения.</li>
-</ol>
-<p>Сообщения и подсказки — модуль «Messenger», задачи и проекты — «TaskManager».</p>
-</article>
-<article class="scene">
-<h3>Клиент спросил — агент ответил</h3>
-<ol class="steps">
-<li>Клиент задаёт вопрос поддержке.</li>
-<li>Агент находит ответ в базе знаний.</li>
-<li>Клиент получает ответ сразу, со ссылкой на документ-источник.</li>
-</ol>
-<p>Это модуль «AI-поддержка»: текстовый агент отвечает потоком, без ожидания.</p>
-</article>
-</div>
-<p class="note">Сценарии выше — понятные примеры связок между модулями, а не описание уже
-подключённой интеграции. Сами модули ниже уже подняты и доступны как демо.</p>
-</section>
+<h2 id="scenes-title">Проекты по отдельности — программы, вместе — цепочки</h2>
+<p class="lead-in">Два примера того, как модули могут дополнять друг друга в обычной работе:</p>
 
-<section id="modules" aria-labelledby="m-title">
-<h2 id="m-title">Модули</h2>
-<p class="sub">Что решает каждый модуль — и где посмотреть его вживую.</p>
-<div class="grid">
-<a class="card" href="https://tasks.tolstik.dev/api/auth/guest"><span class="badge">доступен</span><strong>TaskManager</strong><p>Задачи, проекты и воркеры: полный цикл от инбокса до выполнения.</p><span class="stack">Next.js + Prisma + PostgreSQL</span><span class="go">Открыть демо tasks.tolstik.dev →</span></a>
-<a class="card" href="https://support.tolstik.dev/"><span class="badge">доступен</span><strong>AI-поддержка</strong><p>Текстовый агент поддержки: ответы из базы знаний, поток SSE.</p><span class="stack">FastAPI + PostgreSQL (RLS)</span><span class="go">Открыть демо support.tolstik.dev →</span></a>
-<a class="card" href="https://inbox.tolstik.dev/"><span class="badge">доступен</span><strong>Messenger</strong><p>Сообщения из мессенджеров с LLM-подсказками для оператора.</p><span class="stack">FastAPI + SQLite + воркер</span><span class="go">Открыть демо inbox.tolstik.dev →</span></a>
-<a class="card" href="https://warehouse.tolstik.dev/"><span class="badge">доступен</span><strong>Склад</strong><p>Учёт товаров и остатков склада, роли и JWT-авторизация.</p><span class="stack">.NET 9 + React + PostgreSQL</span><span class="go">Открыть демо warehouse.tolstik.dev →</span></a>
+<div class="story">
+<h3>Сообщение становится задачей <span class="ex">пример</span></h3>
+<div class="chatline" aria-hidden="true">
+<div class="b from-client">Клиент пишет в мессенджер</div>
+<div class="arr" aria-hidden="true">↓</div>
+<div class="b from-op">Оператор видит подсказку и заводит задачу в TaskManager</div>
 </div>
+<p>Сообщения с подсказками собирает «Messenger», а задачи живут в «TaskManager» —
+от обращения до выполнения.</p>
+</div>
+
+<div class="story">
+<h3>Вопрос получает ответ из базы знаний <span class="ex">пример</span></h3>
+<div class="flowline" aria-hidden="true">
+<div class="step"><b>Вопрос</b>клиент задаёт его поддержке</div>
+<div class="arr2" aria-hidden="true">→</div>
+<div class="step"><b>Поиск</b>агент ищет ответ в базе знаний</div>
+<div class="arr2" aria-hidden="true">→</div>
+<div class="step"><b>Ответ</b>со ссылкой на <span class="src">документ-источник</span></div>
+</div>
+<p>Это «AI-поддержка»: текстовый агент отвечает потоком и показывает, откуда взял ответ.</p>
+</div>
+
+<p class="footnote">Сценарии выше — примеры связок на пальцах. Готовой автоматической
+связки между модулями сейчас нет, и страница честно так и говорит. Сами программы —
+настоящие, они подняты и доступны по ссылкам выше.</p>
 </section>
 
 <section id="how" aria-labelledby="how-title">
-<h2 id="how-title">Как это устроено — коротко</h2>
-<p class="sub">Все модули находятся на одном сервере за единым входом: снаружи — только обычный
-веб-доступ по HTTPS, а внутренние сервисы наружу не выставлены.</p>
-<details><summary>Подробнее — для технических коллег</summary>
-<div class="arch">
-<div class="node"><strong>Интернет</strong><span>DNS *.tolstik.dev</span></div><div class="arrow" aria-hidden="true">→</div>
-<div class="node"><strong>Traefik :80/:443</strong><span>Let's Encrypt, маршрутизация по поддоменам</span></div><div class="arrow" aria-hidden="true">→</div>
-<div class="node"><strong>Модули</strong><span>только внутри docker-сетей</span></div><div class="arrow" aria-hidden="true">→</div>
-<div class="node"><strong>PostgreSQL 16</strong><span>общий, отдельная БД на модуль</span></div>
-</div>
-<p class="sub" style="margin-top:16px">Следующий слой поверх входа — единая авторизация (oauth2-proxy, forwardAuth):
-одна сессия на все поддомены, прикладной код модулей при этом не переписывается.</p>
+<h2 id="how-title">Как устроено</h2>
+<p class="lead-in">Один сервер, один вход снаружи: Traefik раздаёт адреса
+<i>tasks / support / inbox / warehouse</i>.tolstik.dev, дальше у каждого проекта —
+свой контейнер. База одна на троих — PostgreSQL 16 у TaskManager, поддержки и склада;
+у Messenger своя SQLite. Единый гостевой вход на портал — слой поверх этого:
+собственные сессии модулей при этом сохраняются, то есть «один логин на всё» это не заменяет.</p>
+<details>
+<summary>Технические детали</summary>
+<p>Снаружи видны только порты 80/443 (Let's Encrypt). Проекты слушают только внутри
+серверных сетей, порты приложений наружу не публикуются — прямой доступ по IP
+к программе не даст даже страницы входа. PostgreSQL 16 — общий, с отдельной базой
+и пользователем на проект; у Messenger вместо него локальный SQLite-файл.</p>
+<p>Гостевой вход на уровне gateway (forwardAuth) создаёт гостевую сессию в один клик —
+без внешнего OAuth-провайдера. Это именно вход на портал, а не отмена собственных
+сессий TaskManager и склада.</p>
 </details>
 </section>
 
-<section id="about" aria-labelledby="a-title">
-<h2 id="a-title">О портале</h2>
-<div class="policy"><p>Портал — публичная «витрина» уже существующих проектов автора.
-Политика исходников: код, написанный для заказчика, принадлежит заказчику по договору.
-Закрыты только собственные продуктовые наработки автора; они подняты как живое демо.</p></div>
+<section id="about" aria-labelledby="about-title">
+<h2 id="about-title">О портале</h2>
+<div class="about">
+<p>Портал — это полка, на которой стоят мои проекты: лендинг, демо и ссылки в одном месте.</p>
+<p>Про исходники скажу так, как это принято по договору: код, написанный для заказчика,
+принадлежит заказчику. Закрыты только мои собственные продуктовые наработки — их можно
+посмотреть вживую как демо, а архитектуру обсудить отдельно; стиль кода виден
+в открытых репозиториях.</p>
+</div>
 </section>
 </main>
-<footer class="footer"><div class="wrap footer-in"><span>Portal · tolstik.dev</span><span>tasks. · support. · inbox. · warehouse.</span></div></footer>
+
+<footer><div class="wrap foot">
+<span>tolstik.dev — портал проектов</span>
+<span>обновлено в декабре 2026</span>
+</div></footer>
 </body></html>

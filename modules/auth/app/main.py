@@ -164,6 +164,7 @@ def authz(req: Request):
     return JSONResponse({"ok": True}, headers={
         "X-Auth-User-Id": uid,
         "X-Auth-User-Name": name,
+        "X-Auth-User-Email": f"{name}@guest.tolstik.dev",
         "X-Auth-Email": f"{name}@guest.tolstik.dev",
     })
 
