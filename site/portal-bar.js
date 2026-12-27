@@ -53,7 +53,7 @@ window.__portalBarLoaded = true;
     'background:rgba(95,36,16,.94);color:#fdeeda;font:16px/1.4 system-ui,sans-serif;text-align:center}' +
     '#portal-loading.on{display:grid}' +
     '#portal-loading .pl-spin{width:44px;height:44px;margin:0 auto 14px;border-radius:50%;will-change:transform;' +
-    'border:4px solid rgba(253,238,218,.35);border-top-color:#ffc79b;animation:pl-rot .8s linear infinite}' +
+    'border:4px solid rgba(253,238,218,.35);border-top-color:#ffc79b;animation:pl-rot .8s linear infinite!important}' +
     '@keyframes pl-rot{to{transform:rotate(360deg)}}';
   function ensureLoader() {
     if (loader) return loader;
