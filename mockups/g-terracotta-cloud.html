@@ -188,6 +188,12 @@ section[aria-labelledby="incl-title"]{padding-left:20px;padding-right:20px}
 .questions{padding:28px 22px}
 }
 </style>
+
+<style>
+.plan{display:flex;flex-direction:column}
+.plan .go{margin-top:auto;align-self:flex-start}
+.plan .status{margin-bottom:18px}
+</style>
 </head><body>
 <div class="util"><div class="wrap util-in">
 <span><b>Демо без установки</b> — ссылки ниже</span>
@@ -233,6 +239,7 @@ tolstik.dev</a>
 <button type="button" data-f="open" aria-pressed="false">Открытый код</button>
 <button type="button" data-f="demo" aria-pressed="false">Только демо</button>
 </div>
+<p style="font-size:17px;color:var(--muted);margin:10px 0 0">Бежевый фон карточки — у проекта открыты исходники. Белая карточка — закрытое демо.</p>
 <div class="plans-grid">
 <div class="plans-side" id="planCards">
 <article class="plan tinted sel" data-type="open" data-name="TaskManager" data-host="tasks.tolstik.dev" data-stack="Next.js + Prisma + PostgreSQL" data-status="доступен" data-url="https://tasks.tolstik.dev/api/auth/guest" tabindex="0">
@@ -243,14 +250,14 @@ tolstik.dev</a>
 <span class="go">Выбрать</span>
 </article>
 <article class="plan" data-type="demo" data-name="AI-поддержка" data-host="support.tolstik.dev" data-stack="FastAPI + PostgreSQL (RLS) + SSE" data-status="доступен" data-url="https://support.tolstik.dev/" tabindex="0">
-<div class="p-head"><h3>AI-поддержка</h3><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 7h28v18H19l-8 7v-7H6z"/><path d="M13 15h14M13 20h9"/></svg></div>
+<div class="p-head"><h3>AI-поддержка</h3><svg class="glyph" style="margin-top:14px" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 7h28v18H19l-8 7v-7H6z"/><path d="M13 15h14M13 20h9"/></svg></div>
 <p class="stack">FastAPI + PostgreSQL (RLS) + SSE</p>
 <p>Текстовый агент поддержки: ответы из базы знаний, поток SSE.</p>
 <p class="status">support.tolstik.dev · <span class="dot">●</span> доступен · исходники закрыты, демо доступно</p>
 <span class="go">Выбрать</span>
 </article>
-<article class="plan" data-type="open" data-name="Messenger" data-host="inbox.tolstik.dev" data-stack="FastAPI + SQLite + воркер" data-status="доступен" data-url="https://inbox.tolstik.dev/" tabindex="0">
-<div class="p-head"><h3>Messenger</h3><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h30M5 12v16h30V12M5 12l10 8h10l10-8"/></svg></div>
+<article class="plan tinted" data-type="open" data-name="Messenger" data-host="inbox.tolstik.dev" data-stack="FastAPI + SQLite + воркер" data-status="доступен" data-url="https://inbox.tolstik.dev/" tabindex="0">
+<div class="p-head"><h3>Messenger</h3><svg class="glyph" viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="4" y="10" width="32" height="34"/><path d="M4 12l12 13h8l12-13"/></svg></div>
 <p class="stack">FastAPI + SQLite + воркер</p>
 <p>Сообщения из мессенджеров с LLM-подсказками для оператора.</p>
 <p class="status">inbox.tolstik.dev · <span class="dot">●</span> доступен · исходники открыты</p>
@@ -271,10 +278,10 @@ tolstik.dev</a>
 <div class="c-row"><b>Адрес</b><span id="cfgHost">tasks.tolstik.dev</span></div>
 <div class="c-row"><b>Стек</b><span id="cfgStack">Next.js + Prisma + PostgreSQL</span></div>
 <div class="c-row"><b>Статус</b><span id="cfgStatus">доступен</span></div>
-<p class="c-price">4 <small>проекта — демо по ссылкам</small></p>
 <a class="c-cta" id="cfgGo" href="https://tasks.tolstik.dev/api/auth/guest">Открыть демо</a>
 </div>
 </aside>
+<div style="margin-top:16px;background:#fff;border:1.5px solid var(--line);border-radius:26px;box-shadow:0 12px 32px rgba(95,36,16,.08);padding:20px 24px;font-size:17px;color:var(--muted)">Нажмите на карточку проекта слева — здесь появятся его адрес, стек и ссылка. Кнопка «Открыть демо» ведёт сразу на живой проект.</div></div>
 </div>
 </section>
 
