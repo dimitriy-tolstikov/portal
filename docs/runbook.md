@@ -98,6 +98,12 @@ curl -fs https://tasks.<domain>/api/health
 df -h /   # алерт при > 85%
 ```
 
+## Доступ по SSH
+
+Только `root@tolstik.dev` (ключ `~/.ssh/portfolio_actions_deploy`). Других
+пользователей не пробовать: неудачные входы ведут к бану IP (fail2ban) —
+порт 22 начинает отклонять подключения (connection refused) даже для root.
+
 ## Перезапуск после ребута
 
 Все сервисы с `restart: unless-stopped` поднимаются сами. Проверка — `docker ps`
