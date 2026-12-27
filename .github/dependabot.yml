@@ -1,0 +1,21 @@
+version: 2
+updates:
+  # Все GitHub Actions — одним PR, чтобы не было вала из пяти отдельных бампов.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - "*"
+  # Python-зависимости modules/auth: minor+patch одним PR, мажоры отдельно.
+  - package-ecosystem: pip
+    directory: /modules/auth
+    schedule:
+      interval: weekly
+    groups:
+      auth-minor-patch:
+        update-types:
+          - minor
+          - patch
