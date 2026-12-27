@@ -15,13 +15,15 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       Jwt__Key: ${JWT_KEY:?set JWT_KEY}
       AdminUser__Password: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
+      Billing__BaseUrl: http://billing:8000
+      Billing__ServiceToken: ${BILLING_SERVICE_TOKEN:?set BILLING_SERVICE_TOKEN}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 20s
-    networks: [warehouse-net, pg-net]
+    networks: [warehouse-net, pg-net, edge]
 
   frontend:
     image: ghcr.io/dimitriy-tolstikov/warehouse-frontend:demo

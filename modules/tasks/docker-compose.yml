@@ -33,6 +33,8 @@ services:
     environment:
       <<: *app-env
       SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET}
+      BILLING_URL: http://billing:8000
+      BILLING_SERVICE_TOKEN: ${BILLING_SERVICE_TOKEN:?set BILLING_SERVICE_TOKEN}
       HOSTNAME: "0.0.0.0"
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r)=>r.json()).then((j)=>process.exit(j.ok?0:1)).catch(()=>process.exit(1))"]

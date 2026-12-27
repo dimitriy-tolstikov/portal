@@ -5,6 +5,7 @@
 #   30 4 * * * /opt/portal/scripts/cleanup-guests.sh >> /var/log/portal-cleanup.log 2>&1
 set -euo pipefail
 TTL_DAYS="${1:-7}"
+case "$TTL_DAYS" in (*[!0-9]*|"") echo "TTL должен быть числом дней: $TTL_DAYS" >&2; exit 1;; esac
 
 guest_ids=$(docker exec portal-postgres-1 psql -U portal -d portal_auth -At -c \
   "SELECT id FROM guest_users WHERE last_seen < now() - ('$TTL_DAYS days')::interval;")
@@ -31,6 +32,14 @@ for id in $guest_ids; do
   short=$(echo "$id" | tr -d '-' | cut -c1-8)
   docker exec portal-postgres-1 psql -U portal -d taskmanager -v ON_ERROR_STOP=1 \
     -c "DELETE FROM \"User\" WHERE email = 'guest-$short@guest.tolstik.dev';"
+done
+
+# crm/billing (волна 1.5): данные гостя по guest_id (links чистятся каскадом с clients)
+for id in $guest_ids; do
+  docker exec portal-postgres-1 psql -U portal -d crm -v ON_ERROR_STOP=1 \
+    -c "DELETE FROM clients WHERE guest_id = '$id';"
+  docker exec portal-postgres-1 psql -U portal -d billing -v ON_ERROR_STOP=1 \
+    -c "DELETE FROM invoices WHERE guest_id = '$id';"
 done
 
 TOKEN=$(grep ^ADMIN_TOKEN= /opt/auth/.env | cut -d= -f2)

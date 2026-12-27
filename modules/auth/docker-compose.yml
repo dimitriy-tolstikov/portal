@@ -18,6 +18,7 @@ services:
       MAX_GUESTS: ${MAX_GUESTS:-500}
       CREATE_PER_IP_PER_HOUR: ${CREATE_PER_IP_PER_HOUR:-10}
       ADMIN_TOKEN: ${ADMIN_TOKEN:?set ADMIN_TOKEN}
+      AUTH_SIGNING_SECRET: ${AUTH_SIGNING_SECRET:-}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
       interval: 15s

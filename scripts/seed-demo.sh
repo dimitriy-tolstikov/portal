@@ -2,7 +2,7 @@
 # Демо-данные всех модулей одной командой (критерий приёмки docs/plan.md §6).
 # Предусловия: ядро поднято (./scripts/deploy.sh), .env заполнен,
 # модули задеплоены хотя бы раз (образы в GHCR, сети portal_edge/portal_pg-net существуют).
-# Использование: ./scripts/seed-demo.sh [tasks|support|inbox|warehouse|auth]...
+# Использование: ./scripts/seed-demo.sh [tasks|support|inbox|warehouse|auth|crm|billing]...
 # Без аргументов — все модули. Скрипт идемпотентен: миграции и сиды можно гонять повторно.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -41,12 +41,22 @@ run_auth() {
   docker compose -f modules/auth/docker-compose.yml up -d auth
 }
 
+run_crm() {
+  echo "== crm: схема создаётся при старте сервиса (init_schema на startup); БД crm провижинится scripts/provision-wave15.sh"
+  docker compose -f modules/crm/docker-compose.yml up -d crm
+}
+
+run_billing() {
+  echo "== billing: схема создаётся при старте сервиса (init_schema на startup); БД billing провижинится scripts/provision-wave15.sh"
+  docker compose -f modules/billing/docker-compose.yml up -d billing
+}
+
 targets=("$@")
-[ ${#targets[@]} -eq 0 ] && targets=(tasks support inbox warehouse auth)
+[ ${#targets[@]} -eq 0 ] && targets=(tasks support inbox warehouse auth crm billing)
 for t in "${targets[@]}"; do
   case "$t" in
-    tasks|support|inbox|warehouse|auth) "run_$t" ;;
-    *) echo "Неизвестный модуль: $t (допустимо: tasks support inbox warehouse auth)" >&2; exit 1 ;;
+    tasks|support|inbox|warehouse|auth|crm|billing) "run_$t" ;;
+    *) echo "Неизвестный модуль: $t (допустимо: tasks support inbox warehouse auth crm billing)" >&2; exit 1 ;;
   esac
 done
 echo "seed-demo: готово (${targets[*]})"
