@@ -48,6 +48,15 @@ services:
       - traefik.http.routers.portal.entrypoints=websecure
       - traefik.http.routers.portal.tls.certresolver=letsencrypt
       - traefik.http.services.portal.loadbalancer.server.port=80
+      # apex: голый домен и www — постоянный редирект на витрину portal. (отдельного лендинга на корне нет)
+      - traefik.http.routers.apex.rule=Host(`${DOMAIN:?set DOMAIN in .env}`) || Host(`www.${DOMAIN:?set DOMAIN in .env}`)
+      - traefik.http.routers.apex.entrypoints=websecure
+      - traefik.http.routers.apex.tls.certresolver=letsencrypt
+      - traefik.http.routers.apex.middlewares=apexredirect@docker
+      - traefik.http.routers.apex.service=noop@internal
+      - traefik.http.middlewares.apexredirect.redirectregex.regex=^https://[^/]+/(.*)$$
+      - traefik.http.middlewares.apexredirect.redirectregex.replacement=https://portal.${DOMAIN:?set DOMAIN in .env}/$$1
+      - traefik.http.middlewares.apexredirect.redirectregex.permanent=true
       # demoauth: временный basic-auth для модулей без собственной авторизации (до SSO)
       - traefik.http.middlewares.demoauth.basicauth.usersfile=/etc/traefik/basicauth/users
       # sso: гостевая авторизация (modules/auth), заголовки пользователя — приложениям
