@@ -22,7 +22,8 @@ DNS на сервере нужен заранее: `portal.<DOMAIN>` (ACME хо�
 ## GHCR-пакеты: только приватные
 
 Все пакеты `ghcr.io/dimitriy-tolstikov/*` (portal, portal-auth, taskmanager-app/worker,
-warehouse-backend/frontend, ai-support-backend/frontend, assistent-inbox) — **private**.
+warehouse-backend/frontend, ai-support-backend/frontend, assistent-inbox,
+crm-system, billing-system) — **private**.
 Код репозиториев при этом публичный, это нормально: видимость пакета и репозитория независимы.
 
 Правила:
@@ -100,11 +101,34 @@ df -h /   # алерт при > 85%
 - `.env*` в git запрещены (см. `.gitignore`), на сервере — `chmod 600`.
 - Ротация: поменять в `.env`, передеплоить сервис, старые значения не переиспользовать.
 
+## Волна 1.5: CRM и billing
+
+Деплой новых модулей (после GHCR-образов и провижининга БД):
+
+```bash
+# 1) секреты в /opt/crm/.env и /opt/billing/.env (CRM_DB_PASSWORD, BILLING_DB_PASSWORD,
+#    BILLING_SERVICE_TOKEN — один и тот же токен также в env warehouse/tasks)
+# 2) роли и БД crm/billing на общей PG:
+./scripts/provision-wave15.sh
+# 3) деплой модулей (pull из GHCR, предыдущий образ сохраняется для отката):
+./scripts/deploy.sh crm billing
+# 4) откат при необходимости:
+./scripts/deploy.sh rollback crm   # или billing
+# 5) сиды: ./scripts/seed-demo.sh crm billing
+```
+
+- Гейт оплаты: warehouse не апрувит Shipment и tasks не закрывает задачу в DONE,
+  если у документа указан `invoice_id` счёта billing со статусом не `paid`
+  (billing недоступен — тоже отказ, fail-closed). Документ без `invoice_id` гейтом не затрагивается.
+- Бэкап: БД `crm` и `billing` включаются в общий `pg_dump` как остальные; после восстановления
+  проверить ссылочную целостность CRM (таблица ссылок по ID).
+- Ночной reset и `cleanup-guests.sh` охватывают `crm`/`billing` (гостевые данные по `guest_id`).
+
 ## Частые проблемы
 
 | Симптом | Что смотреть |
 |---|---|
 | Модуль отдаёт 502 | `docker logs <service>`, healthcheck, не поднялся ли после OOM (`dmesg \| grep -i oom`) |
 | Диск забит | `docker system df`, логи (`log max-size 10m × 3` уже в compose), `image prune` |
-| Не пускает SSO | oauth2-proxy логи, кука `*.domain`, срок сессии |
+| Не пускает SSO | логи auth (`docker logs auth-auth`), кука на `.domain`, срок сессии; oauth2-proxy не используется (гостевая SSO) |
 | Медленный деплой/билд | Сборка случайно идёт на сервере — образы только из GHCR |

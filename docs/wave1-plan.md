@@ -102,3 +102,11 @@
 11. **inbox**: легаси-API без авторизации за basic-auth — ок для демо; SQLite без WAL (ошибка `database is locked` под нагрузкой), harness_worker/opencode не входит.
 12. **support**: нет пользовательской авторизации (фиксированный DEMO_USER_ID), LLM в mock; реальный LLM — по ключу владельца.
 13. **TaskManager seed** не запускается в прод-образе (нет tsx/lib в runner) — демо-аккаунт создан регистрацией через API, без сид-контента.
+
+## Патчи волны 1.5 (CRM/billing гейт оплаты)
+
+Добавлено при реализации `docs/plan.md` §1 волна 1.5 / §5 шаг 5.5 (реестр патчей, как выше):
+
+14. **WarehouseSystem**: `ShipmentEntity.CrmClientId`/`InvoiceId` (+миграция EF `AddShipmentBillingFields`), проброс в `ShipmentEditDto`, серверный гейт approve в `ShipmentService.ChangeStateAsync` через `IBillingGate` (синхронный GET статуса счёта в billing, `X-Service-Token`, fail-closed; пустой `InvoiceId` — legacy без гейта). Фронт поля не показывает — задаются через API.
+15. **TaskManager**: `Task.invoiceId` (+миграция prisma), `lib/billingGate.ts` (`assertTaskPayable`, fail-closed: нет токена/ошибка сети/не `paid` → отказ), гейт во всех путях перевода в DONE (update/create/bulk/recurrence; toggle и MCP идут через сервис). Фронт поле не показывает — задаётся через API/MCP.
+16. **Новые модули** — отдельные репозитории `products/CrmSystem` и `products/BillingSystem` (в портале только compose-адаптации `modules/crm`, `modules/billing`); FastAPI server-rendered, свои БД `crm`/`billing` в общем PG, провижининг — `scripts/provision-wave15.sh`; billing отдаёт сервисный `GET /api/invoices/{id}/status` по `X-Service-Token`.

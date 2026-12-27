@@ -29,6 +29,8 @@ oauth2-proxy не используется (решение владельца в
 | `support.` | ai-support-agent (текст; телефония — отдельный profile) | FastAPI + PostgreSQL (RLS) + SSE | открыто (PUBLIC) |
 | `inbox.` | messenger-inbox-llm-demo | FastAPI + SQLite, LLM-подсказки | открыто (PUBLIC) |
 | `warehouse.` | WarehouseSystem | .NET 9 + React + PostgreSQL | открыто (PUBLIC) |
+| `crm.` | CrmSystem (CRM-lite) — карточка клиента (волна 1.5) | FastAPI + PostgreSQL | закрыто (PRIVATE) |
+| `billing.` | BillingSystem (Billing-lite) — счета и mock-оплата, гейт `paid` для warehouse/tasks (волна 1.5) | FastAPI + PostgreSQL | закрыто (PRIVATE) |
 
 Прочие проекты автора, не входящие в волну 1:
 
@@ -84,5 +86,5 @@ cp .env.example .env   # DOMAIN, ACME_EMAIL, POSTGRES_PASSWORD; chmod 600 .env
 
 1. GHCR-миграция модулей волны 1 по одному: GitHub Actions → образ → compose на `image: ghcr.io/...` → деплой pull'ом (см. [docs/plan.md](docs/plan.md), §3, шаг 5); до миграции модуль помечается как «build на сервере (миграция идёт)».
 2. Инфра-доводка: Traefik-роутер на warehouse (forwardAuth), редирект корня домена на `portal.`.
-3. Волна 1.5+: support читает `X-Auth-User-Id` вместо фиксированного `DEMO_USER_ID`; реальный LLM в демо — отдельной задачей после основного функционала (до неё — mock).
+3. Волна 1.5+: support читает `X-Auth-User-Id` вместо фиксированного `DEMO_USER_ID`; CRM-lite (карточка клиента) и billing-lite (mock-оплата) замыкают бизнес-цепочку — см. [docs/plan.md](docs/plan.md) §1; реальный LLM в демо — отдельной задачей после основного функционала (до неё — mock).
 4. Скриншоты и видео-прохождение, приёмка по [docs/plan.md](docs/plan.md) §6.

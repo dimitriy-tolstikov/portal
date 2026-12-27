@@ -4,7 +4,7 @@
 <title>Портал проектов — tolstik.dev</title>
 <meta name="description" content="Четыре моих проекта на одном сервере: задачи, поддержка клиентов, мессенджер и склад. Характеристики, демо и как устроено.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239a3b12'/%3E%3Cpath d='M9 9h14v4.5h-5V23h-4v-9.5H9z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/style.css?v=3">
+<link rel="stylesheet" href="/style.css?v=2">
 </head><body><div class="util"><div class="wrap util-in">
 <span><b>Демо без установки</b> — ссылки ниже</span>
 <span class="right">обновлено в декабре 2026</span>
@@ -19,7 +19,7 @@
 tolstik.dev</a>
 </div>
 <div class="pills" aria-label="Разделы портала">
-<a class="on" href="#plans">Проекты</a><a href="#scenes">Сценарии</a><a href="#how">Как устроено</a><a href="#about">О портале</a>
+<a class="on" href="#plans">Проекты</a><a href="#scenes">Сценарии</a><a href="#integrations">Интеграции</a><a href="#how">Как устроено</a><a href="#about">О портале</a>
 </div>
 </header>
 <p class="crumb"><a href="#top">Главная</a> &rarr; Портал проектов</p>
@@ -37,7 +37,7 @@ tolstik.dev</a>
 <div class="facts" aria-label="Коротко о портале">
 <div class="fact"><div class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M20 17l12 7-12 7z"/></svg></div><div class="body"><b>Откройте демо</b><span>четыре живых проекта по ссылкам ниже — устанавливать ничего не нужно</span></div></div>
 <div class="fact"><div class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M17 15L7 24l10 9M31 15l10 9-10 9"/></svg></div><div class="body"><b><a class="fact-gh" href="https://github.com/dimitriy-tolstikov" target="_blank" rel="noopener">Посмотрите код на GitHub</a></b><span>у трёх проектов исходники открыты — можно изучить, как они устроены</span></div></div>
-<div class="fact"><div class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="24" cy="24" r="16"/><path d="M8 24h32M24 8c5 5 5 27 0 32M24 8c-5 5-5 27 0 32"/></svg></div><div class="body"><b>Каждый — по своему адресу</b><span>tasks., support., inbox. и warehouse. — все под одним доменом tolstik.dev</span></div></div>
+<div class="fact"><div class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="24" cy="24" r="16"/><path d="M8 24h32M24 8c5 5 5 27 0 32M24 8c-5 5-5 27 0 32"/></svg></div><div class="body"><b>Каждый — по своему адресу</b><span>tasks., support., inbox., warehouse., crm. и billing. — все под одним доменом tolstik.dev</span></div></div>
 <div class="fact"><div class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="24" cy="17" r="7"/><path d="M10 40c2.5-8 8-12 14-12s11.5 4 14 12"/></svg></div><div class="body"><b>Зайдите гостем</b><span>демо запускаются без регистрации — вход одной кнопкой на портале</span></div></div>
 </div>
 
@@ -79,6 +79,20 @@ tolstik.dev</a>
 <p>Учёт товаров и остатков склада, роли и JWT-авторизация.</p>
 <p class="status">warehouse.tolstik.dev · <span class="dot">●</span> доступен · исходники открыты</p>
 <div class="p-actions"><span class="go">Выбрать</span><a class="ghlink" href="https://github.com/dimitriy-tolstikov/WarehouseSystem" target="_blank" rel="noopener">GitHub&nbsp;&#8599;</a></div>
+</article>
+<article class="plan tinted" data-type="demo" data-name="CrmSystem (CRM)" data-host="crm.tolstik.dev" data-stack="FastAPI + PostgreSQL" data-status="доступен" data-url="https://crm.tolstik.dev/" tabindex="0">
+<div class="p-head"><h3>CRM</h3><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="17" cy="15" r="7"/><path d="M5 36c2.5-7 7-10 12-10s9.5 3 12 10M29 8a7 7 0 1 1 4 12"/></svg></div>
+<p class="stack">FastAPI + PostgreSQL</p>
+<p>Карточка клиента: обращения, задачи, отгрузки и счета в одном месте.</p>
+<p class="status">crm.tolstik.dev · <span class="dot">●</span> доступен · исходники закрыты, демо доступно</p>
+<span class="go">Выбрать</span>
+</article>
+<article class="plan tinted" data-type="demo" data-name="BillingSystem (Оплата)" data-host="billing.tolstik.dev" data-stack="FastAPI + PostgreSQL" data-status="доступен" data-url="https://billing.tolstik.dev/" tabindex="0">
+<div class="p-head"><h3>Оплата</h3><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="4" y="8" width="32" height="24" rx="3"/><path d="M4 16h32M9 26h6"/></svg></div>
+<p class="stack">FastAPI + PostgreSQL</p>
+<p>Счета и демо-оплата: отгрузка и закрытие задачи — только после оплаты.</p>
+<p class="status">billing.tolstik.dev · <span class="dot">●</span> доступен · исходники закрыты, демо доступно</p>
+<span class="go">Выбрать</span>
 </article>
 </div>
 <aside class="config" aria-live="polite">
@@ -139,7 +153,67 @@ tolstik.dev</a>
 </div>
 <p>Это «AI-поддержка»: текстовый агент отвечает потоком и показывает, откуда взял ответ.</p>
 </div>
-<p class="footnote">Сценарии выше — примеры связок на пальцах. Готовой автоматической связки между модулями сейчас нет, и страница честно так и говорит. Сами программы — настоящие, они подняты и доступны по ссылкам выше.</p>
+<p class="footnote">Сценарии выше — примеры связок на пальцах: автоматических «сообщение → задача» и «ответ со ссылкой на документ» между модулями пока нет. А вот гейты оплаты и проверка клиента в CRM между модулями уже работают по-настоящему — см. раздел «Интеграции» ниже.</p>
+</section>
+
+<section id="integrations" aria-labelledby="integrations-title">
+<h2 id="integrations-title">Интеграции: кто с кем связан</h2>
+<p class="lead-in">Все модули живут на одном сервере за Traefik, но остаются отдельными программами. Связи между ними — только по HTTP и только с проверкой прав: гостевой заголовок подписан, сервисные вызовы — по токену, а отгрузка и закрытие задачи разрешены лишь после оплаты счёта.</p>
+<figure class="diagram-card">
+<svg class="diagram" viewBox="0 0 1120 560" role="img" aria-labelledby="diagramTitle diagramDesc">
+<title id="diagramTitle">Схема интеграций между сервисами портала</title>
+<desc id="diagramDesc">Сервисы портала: гостевая SSO Auth передаёт подписанный заголовок гостя в поддержку, CRM и биллинг. BillingSystem проверяет клиента в CrmSystem по REST. TaskManager и Warehouse проверяют оплату в BillingSystem: задачу можно закрыть, а отгрузку утвердить только после оплаты привязанного счёта. CrmSystem ссылается на счёт биллинга прямой ссылкой. Messenger и поддержка принимают входящие webhook'и с секретом.</desc>
+<defs>
+<marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a3b12"/></marker>
+<marker id="arwG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a7763"/></marker>
+</defs>
+<!-- Auth -> Support: заголовок гостя -->
+<path class="edge id" d="M550,88 V162" marker-end="url(#arwG)"/>
+<text class="lbl" x="560" y="134">заголовок гостя + подпись</text>
+<!-- Auth -> CRM: подпись вокруг поддержки -->
+<path class="edge id" d="M700,72 H730 V364 H700" marker-end="url(#arwG)"/>
+<text class="lbl" x="740" y="250" text-anchor="middle" transform="rotate(-90 740 250)">подпись гостя</text>
+<!-- Auth -> Billing: подпись по правому краю -->
+<path class="edge id" d="M700,40 H1085 V340 H1060" marker-end="url(#arwG)"/>
+<!-- Billing -> CRM: проверка клиента -->
+<path class="edge" d="M760,340 H700" marker-end="url(#arw)"/>
+<text class="lbl" x="730" y="332" text-anchor="middle">REST</text>
+<!-- CRM -> Billing: deep-link -->
+<path class="edge dash" d="M700,372 H760" marker-end="url(#arwG)"/>
+<text class="lbl" x="730" y="392" text-anchor="middle">deep-link</text>
+<!-- TaskManager -> Billing: гейт DONE -->
+<path class="edge" d="M910,234 V312" marker-end="url(#arw)"/>
+<text class="lbl" x="920" y="282">гейт DONE · paid</text>
+<!-- Warehouse -> Billing: гейт approve -->
+<path class="edge" d="M190,384 V432 H910 V392" marker-end="url(#arw)"/>
+<text class="lbl" x="550" y="424" text-anchor="middle">гейт approve · только после оплаты</text>
+<!-- webhook в Messenger -->
+<path class="edge dash" d="M8,190 H32" marker-end="url(#arwG)"/>
+<text class="lbl" x="10" y="162">webhook + секрет</text>
+<!-- узлы -->
+<g class="node"><rect x="400" y="24" width="300" height="64" rx="14"/><text class="nt" x="550" y="52" text-anchor="middle">Auth · гостевая SSO</text><text class="ns" x="550" y="74" text-anchor="middle">auth.tolstik.dev · подпись HMAC</text></g>
+<g class="node"><rect x="40" y="170" width="300" height="64" rx="14"/><text class="nt" x="190" y="198" text-anchor="middle">Messenger · inbox</text><text class="ns" x="190" y="220" text-anchor="middle">сообщения · LLM-подсказки</text></g>
+<g class="node"><rect x="400" y="170" width="300" height="64" rx="14"/><text class="nt" x="550" y="198" text-anchor="middle">AI-поддержка · support</text><text class="ns" x="550" y="220" text-anchor="middle">ответы клиенту · поток SSE</text></g>
+<g class="node"><rect x="760" y="170" width="300" height="64" rx="14"/><text class="nt" x="910" y="198" text-anchor="middle">TaskManager · tasks</text><text class="ns" x="910" y="220" text-anchor="middle">задачи, проекты, воркеры</text></g>
+<g class="node"><rect x="40" y="320" width="300" height="64" rx="14"/><text class="nt" x="190" y="348" text-anchor="middle">Warehouse · warehouse</text><text class="ns" x="190" y="370" text-anchor="middle">товары и отгрузки Shipment</text></g>
+<g class="node"><rect x="400" y="320" width="300" height="64" rx="14"/><text class="nt" x="550" y="348" text-anchor="middle">CrmSystem · crm</text><text class="ns" x="550" y="370" text-anchor="middle">карточки клиентов · ссылки</text></g>
+<g class="node"><rect x="760" y="320" width="300" height="64" rx="14"/><text class="nt" x="910" y="348" text-anchor="middle">BillingSystem · billing</text><text class="ns" x="910" y="370" text-anchor="middle">счета · mock-оплата</text></g>
+<g class="node"><rect x="40" y="470" width="300" height="64" rx="14"/><text class="nt" x="190" y="498" text-anchor="middle">Портал · portal</text><text class="ns" x="190" y="520" text-anchor="middle">витрина · ссылки на сервисы</text></g>
+</svg>
+<figcaption>
+<div class="legend"><span><span class="sw"></span>вызов по HTTP</span><span><span class="sw dash"></span>webhook / deep-link</span><span><span class="sw id"></span>заголовок гостя от Auth (через gateway)</span></div>
+</figcaption>
+</figure>
+<div class="table-scroll"><table class="links-table">
+<tr><th>Связь</th><th>Как устроена</th><th>Зачем</th></tr>
+<tr><td><b>Auth → Support, CrmSystem, BillingSystem</b></td><td>Заголовок гостя `X-Auth-User-Id` с HMAC-подписью (приходит через gateway)</td><td>Каждый гость видит только свои данные; неподписанным вызовам не доверяют</td></tr>
+<tr><td><b>BillingSystem → CrmSystem</b></td><td>REST GET клиента с тем же гостем и подписью, fail-closed</td><td>Счёт нельзя выставить несуществующему клиенту</td></tr>
+<tr><td><b>TaskManager / Warehouse → BillingSystem</b></td><td>REST GET статуса счёта по сервисному токену; счёт обязан быть привязан к конкретной задаче/отгрузке</td><td>Задача закрывается в DONE, а отгрузка апрувится, только после оплаты</td></tr>
+<tr><td><b>CrmSystem → BillingSystem и остальные</b></td><td>Ссылки по ID и deep-link'и, без копирования данных</td><td>Карточка клиента: обращение, задача, отгрузка и счёт в одном месте</td></tr>
+<tr><td><b>Messenger / Support</b></td><td>Входящие webhook'и с секретом</td><td>Обращения из мессенджеров попадают оператору, а не наружу</td></tr>
+<tr><td><b>Портал → все сервисы</b></td><td>Ссылки и карточки витрины</td><td>Единая точка входа в демо</td></tr>
+</table></div>
+<p class="footnote">Гейты устроены fail-closed: если Billing недоступен или счёт не оплачен, отгрузка и закрытие задачи не проходят. Документ без указанного счёта гейтом не затрагивается (legacy-режим для старых данных).</p>
 </section>
 
 <section aria-labelledby="guarantees-title">

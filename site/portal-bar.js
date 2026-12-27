@@ -32,7 +32,9 @@ window.__portalBarLoaded = true;
     { sub: 'tasks',     name: 'TaskManager',  path: '/api/auth/guest' },
     { sub: 'support',   name: 'AI-поддержка', path: '/' },
     { sub: 'inbox',     name: 'Messenger',    path: '/' },
-    { sub: 'warehouse', name: 'Склад',        path: '/' }
+    { sub: 'warehouse', name: 'Склад',        path: '/' },
+    { sub: 'crm',       name: 'CRM',          path: '/' },
+    { sub: 'billing',   name: 'Оплата',       path: '/' }
   ];
   function urlOf(m) { return 'https://' + m.sub + '.' + base + m.path; }
   var nameOf = {};

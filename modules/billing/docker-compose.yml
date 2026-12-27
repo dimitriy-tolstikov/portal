@@ -1,0 +1,34 @@
+# Billing-lite портала: счета гостя и mock-оплата.
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  billing:
+    image: ghcr.io/dimitriy-tolstikov/billing-system:demo
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 128m
+    environment:
+      DATABASE_URL: postgresql://billing:${BILLING_DB_PASSWORD:?set BILLING_DB_PASSWORD}@portal-postgres-1:5432/billing
+      BILLING_SERVICE_TOKEN: ${BILLING_SERVICE_TOKEN:?set BILLING_SERVICE_TOKEN}
+      AUTH_SIGNING_SECRET: ${AUTH_SIGNING_SECRET:-}
+      CRM_API_URL: http://crm:8000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=portal_edge
+      - traefik.http.routers.billing.rule=Host(`billing.${DOMAIN:?set DOMAIN}`)
+      - traefik.http.routers.billing.entrypoints=websecure
+      - traefik.http.routers.billing.tls.certresolver=letsencrypt
+      - traefik.http.routers.billing.middlewares=sso@docker
+      - traefik.http.services.billing.loadbalancer.server.port=8000
+    networks: [edge, pg-net]
+
+networks:
+  edge: { external: true, name: portal_edge }
+  pg-net: { external: true, name: portal_pg-net }
