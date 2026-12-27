@@ -227,3 +227,26 @@ html.portal-bar-on .util{display:none}
 .facts{grid-template-columns:1fr}
 .fact b{overflow-wrap:break-word}
 }
+
+/* --- адаптивный аудит: подвал, схема и таблица интеграций, чипы ---
+   shorthand-padding в .foot-grad-in/.foot-cols/.foot-bottom перекрывал боковые 24px от .wrap */
+.foot-grad-in,.foot-cols,.foot-bottom{padding-left:24px;padding-right:24px}
+@media(max-width:1024px){
+/* схема интеграций вписывается в экран вместо скрытого горизонтального скролла (детали — в таблице ниже) */
+.diagram-card svg{min-width:0}
+}
+@media(max-width:900px){
+/* чипы технологий идут обычной строкой без разбросанных nth-отступов */
+.chips span:nth-child(n){margin-left:0}
+/* конфигуратор теперь под карточками: подсказка «проекта слева» не нужна */
+.plans-grid>div:last-child{display:none}
+}
+@media(max-width:640px){
+.diagram-card{padding:18px}
+/* таблица интеграций на мобильном — стопкой: заголовок связи, затем текст построчно */
+.table-scroll{overflow-x:visible}
+.links-table{min-width:0;font-size:16px}
+.links-table tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}
+.links-table tr:first-child{display:none}
+.links-table td{display:block;border-bottom:0;padding:2px 0;overflow-wrap:break-word;hyphens:auto}
+}
