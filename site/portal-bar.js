@@ -49,6 +49,9 @@ window.__portalBarLoaded = true;
     if (navAt && Date.now() - navAt < 30000) { cameViaPortal = true; sessionStorage.removeItem(NAV_KEY); }
   } catch (e) {}
   var loader = null, loaderText = null, failsafeTimer = null;
+  // animation у спиннера — с !important: хост-страницы с глобальным
+  // @media (prefers-reduced-motion:reduce){*{animation:none!important}} (лендинг портала)
+  // иначе глушат вращение, хотя на других модулях оно работает.
   var LOADER_CSS = '#portal-loading{position:fixed;inset:0;z-index:2147483001;display:none;place-items:center;' +
     'background:rgba(95,36,16,.94);color:#fdeeda;font:16px/1.4 system-ui,sans-serif;text-align:center}' +
     '#portal-loading.on{display:grid}' +
@@ -140,7 +143,7 @@ window.__portalBarLoaded = true;
     'background:rgba(95,36,16,.94);color:#fdeeda;font:16px/1.4 system-ui,sans-serif;text-align:center}',
     '#portal-loading.on{display:grid}',
     '#portal-loading .pl-spin{width:44px;height:44px;margin:0 auto 14px;border-radius:50%;will-change:transform;',
-    'border:4px solid rgba(253,238,218,.35);border-top-color:#ffc79b;animation:pl-rot .8s linear infinite}',
+    'border:4px solid rgba(253,238,218,.35);border-top-color:#ffc79b;animation:pl-rot .8s linear infinite!important}',
     '@keyframes pl-rot{to{transform:rotate(360deg)}}'
   ].join('');
   var style = document.createElement('style');
