@@ -14,6 +14,11 @@ services:
       DATABASE_URL: postgresql://crm:${CRM_DB_PASSWORD:?set CRM_DB_PASSWORD}@portal-postgres-1:5432/crm
       LINK_DOMAIN: ${DOMAIN:-tolstik.dev}
       AUTH_SIGNING_SECRET: ${AUTH_SIGNING_SECRET:-}
+      # Интеграции (picker-списки внешних объектов для ссылок CRM): internal URL по edge-алиасам сервисов.
+      BILLING_API_URL: http://billing:8000
+      TASKS_API_URL: http://tasks-app:3000
+      WAREHOUSE_API_URL: http://warehouse-backend:8080
+      BILLING_SERVICE_TOKEN: ${BILLING_SERVICE_TOKEN:?set BILLING_SERVICE_TOKEN}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
       interval: 15s
@@ -27,7 +32,10 @@ services:
       - traefik.http.routers.crm.tls.certresolver=letsencrypt
       - traefik.http.services.crm.loadbalancer.server.port=8000
       - traefik.http.routers.crm.middlewares=sso@docker
-    networks: [edge, pg-net]
+    networks:
+      # Стабильный алиас crm:8000 для intra-portal вызовов с других compose-проектов (billing, warehouse).
+      edge: { aliases: [crm] }
+      pg-net:
 
 networks:
   edge: { external: true, name: portal_edge }

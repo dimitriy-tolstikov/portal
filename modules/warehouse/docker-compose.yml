@@ -17,13 +17,19 @@ services:
       AdminUser__Password: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
       Billing__BaseUrl: http://billing:8000
       Billing__ServiceToken: ${BILLING_SERVICE_TOKEN:?set BILLING_SERVICE_TOKEN}
+      # Picker клиентов CRM для формы отгрузки; тот же сервисный токен, что и у billing.
+      Crm__BaseUrl: http://crm:8000
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 20s
-    networks: [warehouse-net, pg-net, edge]
+    networks:
+      warehouse-net:
+      pg-net:
+      # Стабильный алиас warehouse-backend:8080 для picker-вызовов crm/billing (имя сервиса backend конфликтует с support).
+      edge: { aliases: [warehouse-backend] }
 
   frontend:
     image: ghcr.io/dimitriy-tolstikov/warehouse-frontend:demo

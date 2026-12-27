@@ -50,7 +50,11 @@ services:
       - traefik.http.routers.tasks.tls.certresolver=letsencrypt
       - traefik.http.routers.tasks.middlewares=sso@docker
       - traefik.http.services.tasks.loadbalancer.server.port=3000
-    networks: [tasks-net, pg-net, edge]
+    networks:
+      tasks-net:
+      pg-net:
+      # Стабильный алиас tasks-app:3000 для picker-вызовов crm/billing (имя сервиса app конфликтует с support).
+      edge: { aliases: [tasks-app] }
 
   worker:
     image: ghcr.io/dimitriy-tolstikov/taskmanager-worker:demo
