@@ -59,6 +59,9 @@ services:
     environment: *common-env
     volumes:
       - inbox-data:/data
+    # У worker нет HTTP: образный HEALTHCHECK (/health) к нему неприменим.
+    healthcheck:
+      test: ["NONE"]
     networks: [inbox-net]
 
 volumes: { inbox-data: }
