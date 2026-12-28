@@ -15,8 +15,7 @@ services:
       # подключение суперпользователем общей PG (БД ai_support создаётся при деплое)
       DATABASE_URL: postgresql://${PG_SUPERUSER:?}:${PG_SUPERPASSWORD:?}@portal-postgres-1:5432/ai_support
       POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD}
-    volumes:
-      - ./db:/db:ro
+    # Миграции в образе (/db в backend-образе) — rsync db/ на сервер не требуется.
     networks: [pg-net]
 
   backend:
@@ -80,7 +79,10 @@ services:
       - traefik.http.middlewares.secheaders.headers.referrerPolicy=strict-origin-when-cross-origin
       - traefik.http.middlewares.secheaders.headers.permissionsPolicy=camera=(), microphone=(), geolocation=()
       - traefik.http.middlewares.secheaders.headers.contentSecurityPolicyReportOnly=default-src 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'
-    networks: [support-net, edge]
+    networks:
+      support-net:
+      # Стабильный алиас для статус-чеков auth (/public-status)
+      edge: { aliases: [support-frontend] }
 
 volumes: { oc-home: }
 

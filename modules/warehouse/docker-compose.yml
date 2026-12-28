@@ -60,7 +60,10 @@ services:
       - traefik.http.middlewares.secheaders.headers.referrerPolicy=strict-origin-when-cross-origin
       - traefik.http.middlewares.secheaders.headers.permissionsPolicy=camera=(), microphone=(), geolocation=()
       - traefik.http.middlewares.secheaders.headers.contentSecurityPolicyReportOnly=default-src 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'
-    networks: [warehouse-net, edge]
+    networks:
+      warehouse-net:
+      # Стабильный алиас для статус-чеков auth (/public-status)
+      edge: { aliases: [warehouse-frontend] }
 
 networks:
   warehouse-net: { driver: bridge }

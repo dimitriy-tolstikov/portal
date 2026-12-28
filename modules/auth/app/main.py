@@ -14,8 +14,12 @@ import logging
 import os
 import secrets
 import sys
+import threading
 import time
+import urllib.error
+import urllib.request
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from urllib.parse import urlparse
 
@@ -86,7 +90,7 @@ def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-ALLOWED_RD_SUBDOMAINS = ("portal", "tasks", "support", "inbox", "warehouse", "crm", "billing", "auth")
+ALLOWED_RD_SUBDOMAINS = ("portal", "tasks", "support", "inbox", "warehouse", "crm", "billing", "auth", "areyoubot")
 
 
 def safe_rd(raw: str | None) -> str:
@@ -423,6 +427,80 @@ def admin_stats(req: Request):
         "by_day": by_day,
         "top_referrers": top_referrers,
     }
+
+
+# --- Публичный статус сервисов (страница /status на лендинге) -------------------
+# Чеки идут из auth-контейнера по внутренней сети portal_edge к health-эндпоинтам
+# модулей (алиасы edge в их compose); снаружи видна только сводка up/down.
+# Ответ кэшируется на 30 с, чтобы страница не превращалась в источник нагрузки.
+STATUS_TARGETS = [
+    ("tasks", "Задачи", "http://tasks-app:3000/api/health"),
+    ("support", "Поддержка", "http://support-frontend:8080/"),
+    ("inbox", "Сообщения", "http://inbox-api:8080/health"),
+    ("warehouse", "Склад", "http://warehouse-backend:8080/health"),
+    ("crm", "Клиенты", "http://crm:8000/healthz"),
+    ("billing", "Оплата", "http://billing:8000/healthz"),
+    ("areyoubot", "Ты бот?", "http://areyoubot:8000/healthz"),
+]
+_STATUS_CACHE: dict = {"at": 0.0, "data": None}
+_STATUS_CACHE_LOCK = threading.Lock()
+STATUS_CACHE_TTL_S = 30.0
+
+
+def _check_one(name: str, label: str, url: str) -> dict:
+    started = time.monotonic()
+    http_status: int | None = None
+    up = False
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "portal-status-check"})
+        with urllib.request.urlopen(req, timeout=2) as resp:
+            resp.read(64)
+            http_status = resp.status
+            up = http_status < 500
+    except urllib.error.HTTPError as exc:
+        http_status = exc.code
+        up = exc.code < 500
+    except Exception:  # noqa: BLE001 — недоступность = статус down, без деталей снаружи
+        up = False
+    return {
+        "name": name,
+        "label": label,
+        "status": "up" if up else "down",
+        "http_status": http_status,
+        "latency_ms": round((time.monotonic() - started) * 1000),
+    }
+
+
+@app.get("/public-status")
+def public_status():
+    now = time.monotonic()
+    with _STATUS_CACHE_LOCK:
+        if _STATUS_CACHE["data"] is not None and now - _STATUS_CACHE["at"] < STATUS_CACHE_TTL_S:
+            return _STATUS_CACHE["data"]
+    services: list[dict] = []
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        services = list(pool.map(lambda t: _check_one(*t), STATUS_TARGETS))
+    auth_started = time.monotonic()
+    auth_up = True
+    try:
+        with db() as conn, conn.cursor() as cur:
+            cur.execute("SELECT 1")
+            cur.fetchone()
+    except Exception:  # noqa: BLE001
+        auth_up = False
+    services.insert(0, {
+        "name": "auth", "label": "Авторизация", "status": "up" if auth_up else "down",
+        "http_status": None, "latency_ms": round((time.monotonic() - auth_started) * 1000),
+    })
+    data = {
+        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "services": services,
+        "summary": {"up": sum(1 for s in services if s["status"] == "up"), "total": len(services)},
+    }
+    with _STATUS_CACHE_LOCK:
+        _STATUS_CACHE["at"] = now
+        _STATUS_CACHE["data"] = data
+    return data
 
 
 @app.post("/admin/cleanup")

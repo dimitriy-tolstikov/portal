@@ -103,6 +103,46 @@ def test_stats_ok_with_token(client, monkeypatch, recorded_db):
     assert body["by_day"] == [{"day": "2026-12-28", "visits": 3, "guests": 1}]
 
 
+class _FakeResp:
+    status = 200
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read(self, n=-1):
+        return b"{}"
+
+
+def test_check_one_up_and_down(monkeypatch):
+    monkeypatch.setattr(main.urllib.request, "urlopen", lambda req, timeout=None: _FakeResp())
+    ok = main._check_one("tasks", "Задачи", "http://tasks-app:3000/api/health")
+    assert ok["status"] == "up" and ok["http_status"] == 200
+
+    def boom(req, timeout=None):
+        raise OSError("connection refused")
+
+    monkeypatch.setattr(main.urllib.request, "urlopen", boom)
+    down = main._check_one("tasks", "Задачи", "http://tasks-app:3000/api/health")
+    assert down["status"] == "down" and down["http_status"] is None
+
+
+def test_public_status_shape_and_cache(client, monkeypatch, recorded_db):
+    monkeypatch.setattr(main, "STATUS_TARGETS", [("tasks", "Задачи", "http://tasks-app:3000/api/health")])
+    monkeypatch.setattr(main.urllib.request, "urlopen", lambda req, timeout=None: _FakeResp())
+    main._STATUS_CACHE.update({"at": 0.0, "data": None})
+    resp = client.get("/public-status")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["summary"] == {"up": 2, "total": 2}  # auth (fake DB) + tasks
+    assert [s["name"] for s in body["services"]] == ["auth", "tasks"]
+    # второй вызов — из кэша (тот же объект checked_at)
+    again = client.get("/public-status").json()
+    assert again["checked_at"] == body["checked_at"]
+
+
 def test_current_user_row_extends_me_fields(client, monkeypatch):
     # _referrer_host и STATS-гейт покрыты выше; здесь — только то, что /me не падает
     # на расширенной выборке current_user (4 колонки вместо 2).

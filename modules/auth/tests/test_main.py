@@ -44,7 +44,7 @@ def test_safe_rd_allows_own_subdomain():
     assert main.safe_rd(url) == url
     # полный список поддоменов портала: новый модуль обязан попасть сюда осознанно
     assert set(main.ALLOWED_RD_SUBDOMAINS) == {
-        "portal", "tasks", "support", "inbox", "warehouse", "crm", "billing", "auth",
+        "portal", "tasks", "support", "inbox", "warehouse", "crm", "billing", "auth", "areyoubot",
     }
     for sub in main.ALLOWED_RD_SUBDOMAINS:
         allowed = f"https://{sub}.{main.COOKIE_DOMAIN}/app?x=1"

@@ -29,7 +29,7 @@ services:
       - traefik.enable=true
       - traefik.docker.network=portal_edge
       # Публичный роут — только гостевые эндпоинты; /admin/cleanup снаружи недостижим (вызывается изнутри контейнера cleanup-скриптом по docker exec)
-      - traefik.http.routers.auth.rule=Host(`auth.${DOMAIN:?set DOMAIN}`) && PathRegexp(`^/(login|logout|me|authz|healthz|track)$`)
+      - traefik.http.routers.auth.rule=Host(`auth.${DOMAIN:?set DOMAIN}`) && PathRegexp(`^/(login|logout|me|authz|healthz|track|public-status)$`)
       - traefik.http.routers.auth.entrypoints=websecure
       - traefik.http.routers.auth.tls.certresolver=letsencrypt
       - traefik.http.routers.auth.middlewares=secheaders@docker

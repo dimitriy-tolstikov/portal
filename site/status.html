@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Статус сервисов — tolstik.dev</title>
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#fffaf4;color:#2b1d13;margin:0;padding:24px;box-sizing:border-box}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px}
+p.note{color:#6d5b4a;font-size:13px;margin:0 0 14px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:15px}
+th,td{border:1px solid #ead9c3;padding:8px 12px;text-align:left}
+th{background:#f7ead9}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#b05944;margin-right:8px}
+.dot.up{background:#4c9a3f}
+.err{background:#fdecea;border:1px solid #e8b4ac;border-radius:10px;padding:10px 14px;font-size:13px}
+</style></head><body><div class="wrap">
+<h1>Статус сервисов</h1>
+<p class="note" id="when">Проверка доступности модулей портала из внутренней сети (HTTP-ответ). Обновление — каждые 60 секунд.</p>
+<div id="err"></div>
+<div id="tableWrap"><p class="note">Загрузка…</p></div>
+<p class="note"><a href="/">← На портал</a></p>
+<script>
+function render(data){
+  document.getElementById('when').textContent='Проверено: '+new Date(data.checked_at).toLocaleString('ru-RU')+' · доступно '+data.summary.up+' из '+data.summary.total+'. Обновление — каждые 60 секунд.';
+  var t=document.createElement('table');
+  t.innerHTML='<tr><th>Сервис</th><th>Статус</th><th>Ответ</th><th>Время</th></tr>';
+  data.services.forEach(function(s){
+    var tr=document.createElement('tr');
+    [s.label, s.status==='up'?'работает':'недоступен', s.http_status===null?'—':('HTTP '+s.http_status), s.latency_ms+' мс'].forEach(function(v,i){
+      var td=document.createElement('td');
+      if(i===1){var d=document.createElement('span');d.className='dot'+(s.status==='up'?' up':'');td.appendChild(d);}
+      td.appendChild(document.createTextNode(v));tr.appendChild(td);
+    });
+    t.appendChild(tr);
+  });
+  var w=document.getElementById('tableWrap');w.innerHTML='';w.appendChild(t);
+}
+function load(){
+  fetch('/status-data.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+    .then(render)
+    .catch(function(e){var w=document.getElementById('err');w.innerHTML='';var p=document.createElement('p');p.className='err';p.textContent='Статус временно недоступен: '+e.message;w.appendChild(p);});
+}
+load();setInterval(load,60000);
+</script>
+</body></html>

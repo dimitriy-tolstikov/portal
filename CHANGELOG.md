@@ -6,6 +6,9 @@
 
 ### Added
 
+- Публичная страница статуса `/status` (агрегатор auth `/public-status`, внутренние
+  health-чеки по edge-алиасам, ссылка в подвале), areyoubot добавлен в allowlist
+  редиректов auth, миграции support переехали в образ (`backend/db` → `/db`).
 - Приватная статистика владельца: страница `/stats` на portal за Traefik basic-auth
   (без ссылки с лендинга) — визиты лендинга (бикон в auth `/track` → `page_visits`),
   новые гости и расход LLM за сегодня (support `/internal/llm-usage`); доступ по
