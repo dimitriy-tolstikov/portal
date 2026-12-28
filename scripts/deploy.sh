@@ -7,7 +7,7 @@
 #   ./scripts/deploy.sh                  # ядро: pull+up+healthcheck портала
 #   ./scripts/deploy.sh <service>...     # модули/сервисы по таблице ниже
 #   ./scripts/deploy.sh rollback <service>
-# Сервисы: traefik portal postgres | auth crm billing tasks warehouse support inbox
+# Сервисы: traefik portal postgres | auth crm billing tasks warehouse support inbox areyoubot
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -25,6 +25,7 @@ declare -A SVC=(
   [warehouse]="modules/warehouse/docker-compose.yml|backend frontend"
   [support]="modules/support/docker-compose.yml|backend frontend"
   [inbox]="modules/inbox/docker-compose.yml|api worker"
+  [areyoubot]="modules/areyoubot/docker-compose.yml|areyoubot"
 )
 
 STATE_DIR="deploy/state"

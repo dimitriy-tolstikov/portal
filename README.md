@@ -31,6 +31,7 @@ oauth2-proxy не используется (решение владельца в
 | `warehouse.` | WarehouseSystem | .NET 9 + React + PostgreSQL | открыто (PUBLIC) |
 | `crm.` | CrmSystem (CRM-lite) — карточка клиента (волна 1.5) | FastAPI + PostgreSQL | закрыто (PRIVATE) |
 | `billing.` | BillingSystem (Billing-lite) — счета и mock-оплата, гейт `paid` для warehouse/tasks (волна 1.5) | FastAPI + PostgreSQL | закрыто (PRIVATE) |
+| `areyoubot.` | AreYouBot — детектор «бот или человек» по 40 браузерным сигналам, вердикт без хранения данных | FastAPI + JavaScript | открыто (PUBLIC) |
 
 Прочие проекты автора, не входящие в волну 1:
 

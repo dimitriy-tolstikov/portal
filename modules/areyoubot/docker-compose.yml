@@ -1,0 +1,33 @@
+# AreYouBot портала (AreYouBot): публичный детектор «бот или человек» по 40 браузерным сигналам.
+# Исходники — отдельный репозиторий AreYouBot, в портале только эта compose-адаптация.
+# Stateless: без БД, вход проверки не хранится. Публичная диагностика без SSO — по явному клику пользователя.
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  areyoubot:
+    image: ghcr.io/dimitriy-tolstikov/areyoubot:demo
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 128m
+    environment:
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-20}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=portal_edge
+      - traefik.http.routers.areyoubot.rule=Host(`areyoubot.${DOMAIN:?set DOMAIN}`)
+      - traefik.http.routers.areyoubot.entrypoints=websecure
+      - traefik.http.routers.areyoubot.tls.certresolver=letsencrypt
+      - traefik.http.services.areyoubot.loadbalancer.server.port=8000
+      # Без sso: публичная самопроверка браузера, гостевая сессия портала не требуется.
+    networks:
+      edge: { aliases: [areyoubot] }
+
+networks:
+  edge: { external: true, name: portal_edge }
