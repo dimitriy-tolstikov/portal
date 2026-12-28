@@ -144,6 +144,27 @@ df -h /   # алерт при > 85%
   проверить ссылочную целостность CRM (таблица ссылок по ID).
 - Ночной reset и `cleanup-guests.sh` охватывают `crm`/`billing` (гостевые данные по `guest_id`).
 
+## Приватная статистика (/stats)
+
+Страница владельца на `https://portal.<domain>/stats` (с лендинга не линкуется), закрыта
+Traefik basic-auth (`demoauth`, роутер `portal-stats`, приоритет 100) + токеном `X-Stats-Token`
+для внутренних прокси. Данные: визиты лендинга (бикон `site/app.js` → `POST auth/track` →
+таблица `page_visits`, чистка >90 дней в cleanup-guests), новые гости (auth-БД) и расход LLM
+сегодня (support `GET /internal/llm-usage`, in-process счётчик — сбрасывается при рестарте бэкенда).
+
+Включение на сервере:
+
+```bash
+# 1) basic-auth пользователи (файл не в git, права 600):
+htpasswd -nbB owner 'ВЫБРАТЬ_ПАРОЛЬ' >> deploy/basicauth/users   # или BCrypt из любого генератора; строки: login:hash
+chmod 600 deploy/basicauth/users
+# 2) один случайный токен в трёх .env (корень — STATS_TOKEN, /opt/auth — STATS_TOKEN, /opt/support — LLM_STATS_TOKEN)
+# 3) деплой ядра и модулей: ./scripts/deploy.sh (portal), ./scripts/deploy.sh auth support
+```
+
+Гость видит свои лимиты сам: портал-бар показывает остаток дней песочницы (`/me`: `days_left`),
+чат support — свои ходы/токены за сегодня (`GET /api/v1/me/limits`).
+
 ## Частые проблемы
 
 | Симптом | Что смотреть |

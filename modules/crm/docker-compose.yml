@@ -31,7 +31,14 @@ services:
       - traefik.http.routers.crm.entrypoints=websecure
       - traefik.http.routers.crm.tls.certresolver=letsencrypt
       - traefik.http.services.crm.loadbalancer.server.port=8000
-      - traefik.http.routers.crm.middlewares=sso@docker
+      - traefik.http.middlewares.secheaders.headers.stsSeconds=31536000
+      - traefik.http.middlewares.secheaders.headers.stsIncludeSubDomains=true
+      - traefik.http.middlewares.secheaders.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.secheaders.headers.frameDeny=true
+      - traefik.http.middlewares.secheaders.headers.referrerPolicy=strict-origin-when-cross-origin
+      - traefik.http.middlewares.secheaders.headers.permissionsPolicy=camera=(), microphone=(), geolocation=()
+      - traefik.http.middlewares.secheaders.headers.contentSecurityPolicyReportOnly=default-src 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'
+      - traefik.http.routers.crm.middlewares=sso@docker,secheaders@docker
     networks:
       # Стабильный алиас crm:8000 для intra-portal вызовов с других compose-проектов (billing, warehouse).
       edge: { aliases: [crm] }

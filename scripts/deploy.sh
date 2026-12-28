@@ -90,7 +90,7 @@ rollback_one() {
     [ -f "$f" ] || continue
     read -r tag id < "$f"
     # state-файл — не доверенный вход: строгая валидация формата tag и image id
-    [[ "$tag" =~ ^[a-z0-9./:_-]+$ ]] || { echo "Битый state-файл $f (tag), откат прерван" >&2; exit 1; }
+    [[ "$tag" =~ ^[a-z0-9./:_@-]+$ ]] || { echo "Битый state-файл $f (tag), откат прерван" >&2; exit 1; }
     [[ "$id" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "Битый state-файл $f (image id), откат прерван" >&2; exit 1; }
     docker image inspect "$id" >/dev/null 2>&1 || { echo "Образ $id ($f) уже удалён из локального хранилища — откат невозможен" >&2; exit 1; }
     echo "$svc/$f: откат на $tag"

@@ -227,8 +227,9 @@ window.__portalBarLoaded = true;
     fetch('https://auth.' + base + '/me', { credentials: 'include' })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (me) {
-        userEl.innerHTML = '<span class="pb-dot"></span><span>' + escapeHtml(me.name || 'Гость') + '</span>';
-        userEl.title = me.email || me.name || '';
+        var days = (typeof me.days_left === 'number') ? ' · песочница: ' + me.days_left + ' дн.' : '';
+        userEl.innerHTML = '<span class="pb-dot"></span><span>' + escapeHtml(me.name || 'Гость') + escapeHtml(days) + '</span>';
+        userEl.title = (me.email || me.name || '') + (me.session_expires_at ? ' · до ' + me.session_expires_at.slice(0, 10) : '');
       })
       .catch(function () {
         userEl.classList.add('is-guest');

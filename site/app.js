@@ -1,3 +1,15 @@
+/* Статистика владельца (приватная /stats): бикон визита лендинга в auth.
+   Только на portal-хосте; шлётся sendBeacon (text/plain — без preflight), ответ не читается. */
+(function(){
+  try{
+    var host=location.hostname;
+    if(host.indexOf("portal.")!==0) return;
+    var authHost="auth."+host.slice("portal.".length);
+    var payload=JSON.stringify({path:"/",ref:document.referrer||""});
+    if(navigator.sendBeacon) navigator.sendBeacon("https://"+authHost+"/track", new Blob([payload],{type:"text/plain"}));
+  }catch(e){}
+})();
+
 /* Конфигуратор проектов, фильтры и плавный скролл — из макета G (терракот). */
 var cards=document.querySelectorAll("#planCards .plan");
 function selectCard(c){

@@ -7,7 +7,7 @@ x-logging: &logging
 
 services:
   areyoubot:
-    image: ghcr.io/dimitriy-tolstikov/areyoubot:demo
+    image: ghcr.io/dimitriy-tolstikov/areyoubot:demo@sha256:95964fabda518e7271d8832b1320bf4fc0d554ed3436faa338e51622d6e5fc51
     restart: unless-stopped
     logging: *logging
     mem_limit: 128m
@@ -24,7 +24,15 @@ services:
       - traefik.http.routers.areyoubot.rule=Host(`areyoubot.${DOMAIN:?set DOMAIN}`)
       - traefik.http.routers.areyoubot.entrypoints=websecure
       - traefik.http.routers.areyoubot.tls.certresolver=letsencrypt
+      - traefik.http.routers.areyoubot.middlewares=secheaders@docker
       - traefik.http.services.areyoubot.loadbalancer.server.port=8000
+      - traefik.http.middlewares.secheaders.headers.stsSeconds=31536000
+      - traefik.http.middlewares.secheaders.headers.stsIncludeSubDomains=true
+      - traefik.http.middlewares.secheaders.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.secheaders.headers.frameDeny=true
+      - traefik.http.middlewares.secheaders.headers.referrerPolicy=strict-origin-when-cross-origin
+      - traefik.http.middlewares.secheaders.headers.permissionsPolicy=camera=(), microphone=(), geolocation=()
+      - traefik.http.middlewares.secheaders.headers.contentSecurityPolicyReportOnly=default-src 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'
       # Без sso: публичная самопроверка браузера, гостевая сессия портала не требуется.
     networks:
       edge: { aliases: [areyoubot] }

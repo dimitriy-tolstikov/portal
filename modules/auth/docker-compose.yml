@@ -19,6 +19,7 @@ services:
       CREATE_PER_IP_PER_HOUR: ${CREATE_PER_IP_PER_HOUR:-10}
       ADMIN_TOKEN: ${ADMIN_TOKEN:?set ADMIN_TOKEN}
       AUTH_SIGNING_SECRET: ${AUTH_SIGNING_SECRET:-}
+      STATS_TOKEN: ${STATS_TOKEN:-}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
       interval: 15s
@@ -27,10 +28,19 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=portal_edge
-      - traefik.http.routers.auth.rule=Host(`auth.${DOMAIN:?set DOMAIN}`)
+      # Публичный роут — только гостевые эндпоинты; /admin/cleanup снаружи недостижим (вызывается изнутри контейнера cleanup-скриптом по docker exec)
+      - traefik.http.routers.auth.rule=Host(`auth.${DOMAIN:?set DOMAIN}`) && PathRegexp(`^/(login|logout|me|authz|healthz|track)$`)
       - traefik.http.routers.auth.entrypoints=websecure
       - traefik.http.routers.auth.tls.certresolver=letsencrypt
+      - traefik.http.routers.auth.middlewares=secheaders@docker
       - traefik.http.services.auth.loadbalancer.server.port=8000
+      - traefik.http.middlewares.secheaders.headers.stsSeconds=31536000
+      - traefik.http.middlewares.secheaders.headers.stsIncludeSubDomains=true
+      - traefik.http.middlewares.secheaders.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.secheaders.headers.frameDeny=true
+      - traefik.http.middlewares.secheaders.headers.referrerPolicy=strict-origin-when-cross-origin
+      - traefik.http.middlewares.secheaders.headers.permissionsPolicy=camera=(), microphone=(), geolocation=()
+      - traefik.http.middlewares.secheaders.headers.contentSecurityPolicyReportOnly=default-src 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'
     networks: [edge, pg-net]
 
 networks:

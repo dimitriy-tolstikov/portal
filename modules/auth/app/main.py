@@ -31,6 +31,9 @@ MAX_GUESTS = int(os.environ.get("MAX_GUESTS", "500"))
 CREATE_PER_IP_PER_HOUR = int(os.environ.get("CREATE_PER_IP_PER_HOUR", "10"))
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
 AUTH_SIGNING_SECRET = os.environ.get("AUTH_SIGNING_SECRET", "")
+# Токен доступа к приватной статистике портала (страница /stats за Traefik basicauth):
+# пустой = статистика выключена (403). Заголовок ставит nginx portal по proxy_set_header.
+STATS_TOKEN = os.environ.get("STATS_TOKEN", "")
 
 
 _AUTH_SIGNING_SECRET_IMPORTED = AUTH_SIGNING_SECRET
@@ -127,6 +130,13 @@ def init_schema() -> None:
                 user_id uuid NOT NULL REFERENCES guest_users(id) ON DELETE CASCADE,
                 created_at timestamptz NOT NULL DEFAULT now(),
                 expires_at timestamptz NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS page_visits (
+                id bigserial PRIMARY KEY,
+                path text NOT NULL,
+                referrer_host text NOT NULL DEFAULT '',
+                user_agent text NOT NULL DEFAULT '',
+                created_at timestamptz NOT NULL DEFAULT now()
             );
         """)
 
@@ -253,7 +263,7 @@ def current_user(req: Request):
         return None
     with db() as conn, conn.cursor() as cur:
         cur.execute("""
-            SELECT u.id, u.name FROM guest_sessions s
+            SELECT u.id, u.name, s.expires_at, u.created_at FROM guest_sessions s
             JOIN guest_users u ON u.id = s.user_id
             WHERE s.token_hash = %s AND s.expires_at > now()
         """, (hash_token(token),))
@@ -286,8 +296,23 @@ def me(req: Request):
     if not user:
         return JSONResponse({"error": "unauthorized"}, status_code=401, headers=cors_headers(req))
     uid, name = str(user[0]), user[1]
+    expires_at = user[2] if len(user) > 2 else None
+    created_at = user[3] if len(user) > 3 else None
+    days_left = None
+    if expires_at is not None:
+        delta = expires_at - datetime.now(timezone.utc)
+        days_left = max(0, delta.days)
     return JSONResponse(
-        {"id": uid, "name": name, "email": f"{name}@guest.tolstik.dev"},
+        {
+            "id": uid,
+            "name": name,
+            "email": f"{name}@guest.tolstik.dev",
+            # Свои лимиты песочницы: портал-бар показывает остаток дней.
+            "created_at": created_at.isoformat() if created_at is not None else None,
+            "session_expires_at": expires_at.isoformat() if expires_at is not None else None,
+            "days_left": days_left,
+            "ttl_days": SESSION_DAYS,
+        },
         headers=cors_headers(req),
     )
 
@@ -314,14 +339,101 @@ def authz(req: Request):
     return JSONResponse({"ok": True}, headers=headers)
 
 
+def _referrer_host(raw: str) -> str:
+    """Хост источника визита — только свой домен, иначе пусто (чужие референсы не храним)."""
+    try:
+        host = (urlparse(raw or "").hostname or "").lower()
+    except ValueError:
+        return ""
+    if host == COOKIE_DOMAIN or host.endswith(f".{COOKIE_DOMAIN}"):
+        return host
+    return ""
+
+
+@app.post("/track")
+async def track_visit(req: Request):
+    """Бикон лендинга: фиксируем визит. Публично (без куки), но принимаем только путь '/'.
+
+    Ответ всегда 204, чтобы эндпоинт не был оракулом; тело — маленький JSON
+    {path, ref}. Злоупотребление ограничено тем же, чем остальной портал:
+    строка в БД за визит, чистка старше 90 дней — в /admin/cleanup.
+    """
+    try:
+        body = await req.json()
+    except Exception:
+        return Response(status_code=204)
+    if not isinstance(body, dict) or body.get("path") != "/":
+        return Response(status_code=204)
+    ref_host = _referrer_host(str(body.get("ref") or ""))
+    ua = (req.headers.get("user-agent") or "")[:200]
+    try:
+        with db() as conn, conn.cursor() as cur:
+            cur.execute(
+                "INSERT INTO page_visits (path, referrer_host, user_agent) VALUES ('/', %s, %s)",
+                (ref_host, ua),
+            )
+    except Exception:  # noqa: BLE001 — аналитика не должна ронять гостевой вход/страницы
+        log_event("track_failed")
+    return Response(status_code=204)
+
+
+def _stats_token_ok(req: Request) -> bool:
+    return bool(STATS_TOKEN) and hmac.compare_digest(req.headers.get("x-stats-token") or "", STATS_TOKEN)
+
+
+@app.get("/admin/stats")
+def admin_stats(req: Request):
+    """Приватная статистика портала для страницы /stats (Traefik basicauth + этот токен).
+
+    Заголовок X-Stats-Token ставит nginx лендинга из env; напрямую снаружи
+    эндпоинт недостижим (роут auth ограничен PathRegexp без /admin/*, см. compose).
+    """
+    if not _stats_token_ok(req):
+        log_event("admin_stats_denied", token_configured=bool(STATS_TOKEN), client_ip=client_ip(req))
+        return JSONResponse({"error": "forbidden"}, status_code=403)
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("SELECT count(*) FROM page_visits")
+        visits_total = cur.fetchone()[0]
+        cur.execute("SELECT count(*) FROM page_visits WHERE created_at >= date_trunc('day', now())")
+        visits_today = cur.fetchone()[0]
+        cur.execute("SELECT count(*) FROM guest_users")
+        guests_total = cur.fetchone()[0]
+        cur.execute("SELECT count(*) FROM guest_users WHERE created_at >= date_trunc('day', now())")
+        guests_today = cur.fetchone()[0]
+        cur.execute("""
+            SELECT to_char(d, 'YYYY-MM-DD') AS day,
+                   (SELECT count(*) FROM page_visits v WHERE v.created_at >= d AND v.created_at < d + interval '1 day') AS visits,
+                   (SELECT count(*) FROM guest_users g WHERE g.created_at >= d AND g.created_at < d + interval '1 day') AS guests
+            FROM generate_series(date_trunc('day', now()) - interval '13 days', date_trunc('day', now()), interval '1 day') d
+            ORDER BY d
+        """)
+        by_day = [{"day": str(day), "visits": int(v), "guests": int(g)} for day, v, g in cur.fetchall()]
+        cur.execute("""
+            SELECT referrer_host, count(*) AS n FROM page_visits
+            WHERE referrer_host <> '' AND created_at >= now() - interval '30 days'
+            GROUP BY referrer_host ORDER BY n DESC LIMIT 10
+        """)
+        top_referrers = [{"host": str(h), "visits": int(n)} for h, n in cur.fetchall()]
+    log_event("admin_stats_ok", client_ip=client_ip(req))
+    return {
+        "visits_total": int(visits_total),
+        "visits_today": int(visits_today),
+        "guests_total": int(guests_total),
+        "guests_today": int(guests_today),
+        "by_day": by_day,
+        "top_referrers": top_referrers,
+    }
+
+
 @app.post("/admin/cleanup")
 def cleanup(req: Request, days: int = 7):
     """Удаляет гостей старше TTL дней без активности. Данные модулей чистятся cron-скриптом до вызова."""
-    if not ADMIN_TOKEN or req.headers.get("x-admin-token") != ADMIN_TOKEN:
+    if not ADMIN_TOKEN or not hmac.compare_digest(req.headers.get("x-admin-token") or "", ADMIN_TOKEN):
         log_event("admin_cleanup_denied", reason="forbidden", client_ip=client_ip(req),
                   token_present=bool(req.headers.get("x-admin-token")))
         return JSONResponse({"error": "forbidden"}, status_code=403)
     with db() as conn, conn.cursor() as cur:
+        cur.execute("DELETE FROM page_visits WHERE created_at < now() - interval '90 days'")
         cur.execute("DELETE FROM guest_sessions WHERE expires_at <= now()")
         cur.execute(
             "DELETE FROM guest_users WHERE last_seen < now() - (%s || ' days')::interval RETURNING id, name",

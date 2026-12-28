@@ -1,3 +1,4 @@
+server_tokens off;
 server {
     listen 8080;
     server_name _;
@@ -51,6 +52,38 @@ server {
         access_log off;
         add_header Cache-Control "no-cache" always;
         try_files $uri =404;
+    }
+
+    # Приватная статистика владельца: страница отдаётся отсюда, данные проксируются
+    # во внутренние сервисы с X-Stats-Token из env (envsubst шаблона при старте nginx).
+    # Снаружи /stats* закрыт Traefik basicauth (роутер portal-stats в корневом compose);
+    # страница нигде не линкуется с лендинга.
+    location = /stats {
+        access_log off;
+        add_header Cache-Control "no-cache" always;
+        try_files /stats.html =404;
+    }
+
+    # Upstream — через переменную + resolver Docker-DNS: иначе nginx резолвит
+    # auth/support-backend-1 при старте и не стартует, если контейнера ещё нет.
+    location = /stats-data.json {
+        access_log off;
+        add_header Cache-Control "no-store" always;
+        resolver 127.0.0.11 valid=10s ipv6=off;
+        set $stats_upstream http://auth:8000;
+        proxy_pass $stats_upstream/admin/stats;
+        proxy_set_header X-Stats-Token "${STATS_TOKEN}";
+        proxy_set_header Host $host;
+    }
+
+    location = /stats-llm.json {
+        access_log off;
+        add_header Cache-Control "no-store" always;
+        resolver 127.0.0.11 valid=10s ipv6=off;
+        set $llm_upstream http://support-backend-1:8000;
+        proxy_pass $llm_upstream/internal/llm-usage;
+        proxy_set_header X-Stats-Token "${STATS_TOKEN}";
+        proxy_set_header Host $host;
     }
 
     location / {

@@ -48,8 +48,15 @@ services:
       - traefik.http.routers.tasks.rule=Host(`tasks.${DOMAIN:?set DOMAIN}`)
       - traefik.http.routers.tasks.entrypoints=websecure
       - traefik.http.routers.tasks.tls.certresolver=letsencrypt
-      - traefik.http.routers.tasks.middlewares=sso@docker
+      - traefik.http.routers.tasks.middlewares=sso@docker,secheaders@docker
       - traefik.http.services.tasks.loadbalancer.server.port=3000
+      - traefik.http.middlewares.secheaders.headers.stsSeconds=31536000
+      - traefik.http.middlewares.secheaders.headers.stsIncludeSubDomains=true
+      - traefik.http.middlewares.secheaders.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.secheaders.headers.frameDeny=true
+      - traefik.http.middlewares.secheaders.headers.referrerPolicy=strict-origin-when-cross-origin
+      - traefik.http.middlewares.secheaders.headers.permissionsPolicy=camera=(), microphone=(), geolocation=()
+      - traefik.http.middlewares.secheaders.headers.contentSecurityPolicyReportOnly=default-src 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'
     networks:
       tasks-net:
       pg-net:

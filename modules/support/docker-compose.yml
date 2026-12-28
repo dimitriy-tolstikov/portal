@@ -23,23 +23,35 @@ services:
     image: ghcr.io/dimitriy-tolstikov/ai-support-backend:demo
     restart: unless-stopped
     logging: *logging
-    mem_limit: 256m
+    # 512m: при LLM_PROVIDER=opencode рядом с бэкендом крутится подпроцесс opencode-cli (~90 МБ RSS на run, параллельность ограничена семафором в коде)
+    mem_limit: 512m
     depends_on:
       migrate: { condition: service_completed_successfully }
     environment:
       DATABASE_URL: postgresql://app_user:${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD}@portal-postgres-1:5432/ai_support
       DEMO_USER_ID: ${DEMO_USER_ID:-00000000-0000-0000-0000-000000000001}
       WEBHOOK_SECRET: ${WEBHOOK_SECRET:?set WEBHOOK_SECRET}
+      # LLM: mock по умолчанию; live — LLM_PROVIDER=opencode (+ модель/креды opencode в volume oc-home, см. docs/llm-plan.md в portal)
       LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      LLM_OPENCODE_BIN: ${LLM_OPENCODE_BIN:-/usr/local/bin/opencode}
+      LLM_OPENCODE_MODEL: ${LLM_OPENCODE_MODEL:-opencode/deepseek-v4.1-flash-free}
+      LLM_DAILY_TOKEN_BUDGET_GLOBAL: ${LLM_DAILY_TOKEN_BUDGET_GLOBAL:-1000000}
+      LLM_DAILY_TOKEN_BUDGET_PER_GUEST: ${LLM_DAILY_TOKEN_BUDGET_PER_GUEST:-150000}
+      LLM_DAILY_TURNS_PER_GUEST: ${LLM_DAILY_TURNS_PER_GUEST:-30}
+      LLM_STATS_TOKEN: ${LLM_STATS_TOKEN:-}
       LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+    volumes:
+      # Данные/креды opencode-cli (auth.json кладётся оператором при включении live; при mock не используется)
+      - oc-home:/home/appuser/.local/share/opencode
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
       interval: 15s
       timeout: 5s
       retries: 5
-    networks: [support-net, pg-net]
+    # edge — чтобы nginx лендинга мог проксировать /stats-llm.json в /internal/llm-usage (сам эндпоинт за X-Stats-Token)
+    networks: [support-net, pg-net, edge]
 
   frontend:
     image: ghcr.io/dimitriy-tolstikov/ai-support-frontend:demo
@@ -59,9 +71,18 @@ services:
       - traefik.http.routers.support.rule=Host(`support.${DOMAIN:?set DOMAIN}`)
       - traefik.http.routers.support.entrypoints=websecure
       - traefik.http.routers.support.tls.certresolver=letsencrypt
-      - traefik.http.routers.support.middlewares=sso@docker
+      - traefik.http.routers.support.middlewares=sso@docker,secheaders@docker
       - traefik.http.services.support.loadbalancer.server.port=8080
+      - traefik.http.middlewares.secheaders.headers.stsSeconds=31536000
+      - traefik.http.middlewares.secheaders.headers.stsIncludeSubDomains=true
+      - traefik.http.middlewares.secheaders.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.secheaders.headers.frameDeny=true
+      - traefik.http.middlewares.secheaders.headers.referrerPolicy=strict-origin-when-cross-origin
+      - traefik.http.middlewares.secheaders.headers.permissionsPolicy=camera=(), microphone=(), geolocation=()
+      - traefik.http.middlewares.secheaders.headers.contentSecurityPolicyReportOnly=default-src 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'
     networks: [support-net, edge]
+
+volumes: { oc-home: }
 
 networks:
   support-net: { driver: bridge }

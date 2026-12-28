@@ -51,8 +51,15 @@ services:
       - traefik.http.routers.warehouse.rule=Host(`warehouse.${DOMAIN:?set DOMAIN}`)
       - traefik.http.routers.warehouse.entrypoints=websecure
       - traefik.http.routers.warehouse.tls.certresolver=letsencrypt
-      - traefik.http.routers.warehouse.middlewares=sso@docker
+      - traefik.http.routers.warehouse.middlewares=sso@docker,secheaders@docker
       - traefik.http.services.warehouse.loadbalancer.server.port=8080
+      - traefik.http.middlewares.secheaders.headers.stsSeconds=31536000
+      - traefik.http.middlewares.secheaders.headers.stsIncludeSubDomains=true
+      - traefik.http.middlewares.secheaders.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.secheaders.headers.frameDeny=true
+      - traefik.http.middlewares.secheaders.headers.referrerPolicy=strict-origin-when-cross-origin
+      - traefik.http.middlewares.secheaders.headers.permissionsPolicy=camera=(), microphone=(), geolocation=()
+      - traefik.http.middlewares.secheaders.headers.contentSecurityPolicyReportOnly=default-src 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'
     networks: [warehouse-net, edge]
 
 networks:

@@ -2,7 +2,7 @@
 <html lang="ru" id="top"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Портал проектов — tolstik.dev</title>
-<meta name="description" content="Четыре моих проекта на одном сервере: задачи, поддержка клиентов, сообщения и склад. Характеристики, демо и как устроено.">
+<meta name="description" content="Семь моих проектов на одном сервере: задачи, поддержка клиентов, сообщения, склад, клиенты, оплата и проверка браузера. Характеристики, демо и как устроено.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239a3b12'/%3E%3Cpath d='M9 9h14v4.5h-5V23h-4v-9.5H9z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/style.css?v=3">
 </head><body><div class="util"><div class="wrap util-in">
@@ -24,7 +24,7 @@ tolstik.dev</a>
 </header>
 <p class="crumb"><a href="#top">Главная</a> &rarr; Портал проектов</p>
 <div class="hero-title">
-<h1 class="rise">Мои проекты: задачи, поддержка, сообщения и склад</h1>
+<h1 class="rise">Мои проекты: задачи, поддержка, сообщения, склад, клиенты и оплата</h1>
 <p class="sub">Каждый проект — отдельная программа со своим адресом, но живут они на одном сервере.
 Откройте демо любого — устанавливать ничего не нужно: <a href="#plans">смотреть проекты</a></p>
 </div>
@@ -35,9 +35,9 @@ tolstik.dev</a>
 
 <main class="wrap">
 <div class="facts" aria-label="Коротко о портале">
-<div class="fact"><div class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M20 17l12 7-12 7z"/></svg></div><div class="body"><b>Откройте демо</b><span>четыре живых проекта по ссылкам ниже — устанавливать ничего не нужно</span></div></div>
-<div class="fact"><div class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M17 15L7 24l10 9M31 15l10 9-10 9"/></svg></div><div class="body"><b><a class="fact-gh" href="https://github.com/dimitriy-tolstikov" target="_blank" rel="noopener">Посмотрите код на GitHub</a></b><span>у трёх проектов исходники открыты — можно изучить, как они устроены</span></div></div>
-<div class="fact"><div class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="24" cy="24" r="16"/><path d="M8 24h32M24 8c5 5 5 27 0 32M24 8c-5 5-5 27 0 32"/></svg></div><div class="body"><b>Каждый — по своему адресу</b><span>tasks., support., inbox., warehouse., crm. и billing. — все под одним доменом tolstik.dev</span></div></div>
+<div class="fact"><div class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M20 17l12 7-12 7z"/></svg></div><div class="body"><b>Откройте демо</b><span>семь живых проектов по ссылкам ниже — устанавливать ничего не нужно</span></div></div>
+<div class="fact"><div class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M17 15L7 24l10 9M31 15l10 9-10 9"/></svg></div><div class="body"><b><a class="fact-gh" href="https://github.com/dimitriy-tolstikov" target="_blank" rel="noopener">Посмотрите код на GitHub</a></b><span>у пяти проектов исходники открыты, два подняты закрытым демо — можно изучить, как они устроены</span></div></div>
+<div class="fact"><div class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="24" cy="24" r="16"/><path d="M8 24h32M24 8c5 5 5 27 0 32M24 8c-5 5-5 27 0 32"/></svg></div><div class="body"><b>Каждый — по своему адресу</b><span>tasks., support., inbox., warehouse., crm., billing. и areyoubot. — все под одним доменом tolstik.dev</span></div></div>
 <div class="fact"><div class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="24" cy="17" r="7"/><path d="M10 40c2.5-8 8-12 14-12s11.5 4 14 12"/></svg></div><div class="body"><b>Зайдите гостем</b><span>демо запускаются без регистрации — вход одной кнопкой на портале</span></div></div>
 </div>
 
@@ -59,12 +59,12 @@ tolstik.dev</a>
 <p class="status">tasks.tolstik.dev · <span class="dot">●</span> доступен · исходники открыты</p>
 <div class="p-actions"><span class="go">Выбрать</span><a class="ghlink" href="https://github.com/dimitriy-tolstikov/TaskManager" target="_blank" rel="noopener">GitHub&nbsp;&#8599;</a></div>
 </article>
-<article class="plan" data-type="demo" data-name="Поддержка" data-host="support.tolstik.dev" data-stack="FastAPI + PostgreSQL (RLS) + SSE" data-status="доступен" data-url="https://support.tolstik.dev/" tabindex="0">
+<article class="plan tinted" data-type="open" data-name="Поддержка" data-gh="https://github.com/dimitriy-tolstikov/ai-support-agent" data-host="support.tolstik.dev" data-stack="FastAPI + PostgreSQL (RLS) + SSE" data-status="доступен" data-url="https://support.tolstik.dev/" tabindex="0">
 <div class="p-head"><h3>Поддержка</h3><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 4h28v24H19l-8 7v-7H6z"/><path d="M12 13.5h16M12 20h11"/></svg></div>
 <p class="stack">FastAPI + PostgreSQL (RLS) + SSE</p>
 <p>Текстовый агент поддержки: ответы из базы знаний, поток SSE.</p>
-<p class="status">support.tolstik.dev · <span class="dot">●</span> доступен · исходники закрыты, демо доступно</p>
-<span class="go">Выбрать</span>
+<p class="status">support.tolstik.dev · <span class="dot">●</span> доступен · исходники открыты</p>
+<div class="p-actions"><span class="go">Выбрать</span><a class="ghlink" href="https://github.com/dimitriy-tolstikov/ai-support-agent" target="_blank" rel="noopener">GitHub&nbsp;&#8599;</a></div>
 </article>
 <article class="plan tinted" data-type="open" data-name="Сообщения" data-gh="https://github.com/dimitriy-tolstikov/messenger-inbox-llm-demo" data-host="inbox.tolstik.dev" data-stack="FastAPI + SQLite + воркер" data-status="доступен" data-url="https://inbox.tolstik.dev/" tabindex="0">
 <div class="p-head"><h3>Сообщения</h3><svg class="glyph" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="4" y="5" width="36" height="23"/><path d="M5 6.5L22 19l17-12.5"/></svg></div>
@@ -80,14 +80,14 @@ tolstik.dev</a>
 <p class="status">warehouse.tolstik.dev · <span class="dot">●</span> доступен · исходники открыты</p>
 <div class="p-actions"><span class="go">Выбрать</span><a class="ghlink" href="https://github.com/dimitriy-tolstikov/WarehouseSystem" target="_blank" rel="noopener">GitHub&nbsp;&#8599;</a></div>
 </article>
-<article class="plan tinted" data-type="demo" data-name="Клиенты" data-host="crm.tolstik.dev" data-stack="FastAPI + PostgreSQL" data-status="доступен" data-url="https://crm.tolstik.dev/" tabindex="0">
+<article class="plan" data-type="demo" data-name="Клиенты" data-host="crm.tolstik.dev" data-stack="FastAPI + PostgreSQL" data-status="доступен" data-url="https://crm.tolstik.dev/" tabindex="0">
 <div class="p-head"><h3>Клиенты</h3><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="17" cy="15" r="7"/><path d="M5 36c2.5-7 7-10 12-10s9.5 3 12 10M29 8a7 7 0 1 1 4 12"/></svg></div>
 <p class="stack">FastAPI + PostgreSQL</p>
 <p>Карточка клиента: обращения, задачи, отгрузки и счета в одном месте.</p>
 <p class="status">crm.tolstik.dev · <span class="dot">●</span> доступен · исходники закрыты, демо доступно</p>
 <span class="go">Выбрать</span>
 </article>
-<article class="plan tinted" data-type="demo" data-name="Оплата" data-host="billing.tolstik.dev" data-stack="FastAPI + PostgreSQL" data-status="доступен" data-url="https://billing.tolstik.dev/" tabindex="0">
+<article class="plan" data-type="demo" data-name="Оплата" data-host="billing.tolstik.dev" data-stack="FastAPI + PostgreSQL" data-status="доступен" data-url="https://billing.tolstik.dev/" tabindex="0">
 <div class="p-head"><h3>Оплата</h3><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="4" y="8" width="32" height="24" rx="3"/><path d="M4 16h32M9 26h6"/></svg></div>
 <p class="stack">FastAPI + PostgreSQL</p>
 <p>Счета и демо-оплата: отгрузка и закрытие задачи — только после оплаты.</p>
@@ -124,8 +124,8 @@ tolstik.dev</a>
 <li>Каждый проект — <b>свой поддомен</b> tolstik.dev</li>
 <li><b>HTTPS</b> на всех адресах, сертификаты Let's Encrypt</li>
 <li>Порты приложений <b>наружу не открыты</b> — только 80/443</li>
-<li><b>PostgreSQL 16</b> у трёх модулей, SQLite у модуля «Сообщения»</li>
-<li>Исходники трёх проектов <b>открыты</b> — смотреть код можно</li>
+<li><b>PostgreSQL 16</b> у пяти модулей, SQLite у модуля «Сообщения»</li>
+<li>Исходники пяти проектов <b>открыты</b> — смотреть код можно; «Клиенты» и «Оплата» — живые демо без публичного кода</li>
 </ul>
 <div class="stackcloud">
 <div>
@@ -237,7 +237,7 @@ tolstik.dev</a>
 </div>
 <div class="guarantee">
 <svg class="g-ico" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 5l12 5v9c0 8-5.5 13.5-12 16C13.5 32.5 8 27 8 19V10z"/><path d="M14 20l4.5 4.5L27 16"/></svg>
-<h3>Всё на одном домене</h3><p>Адреса легко проверить: tasks., support., inbox., warehouse. — всё под tolstik.dev, без чужих доменов.</p>
+<h3>Всё на одном домене</h3><p>Адреса легко проверить: tasks., support., inbox., warehouse., crm., billing., areyoubot. — всё под tolstik.dev, без чужих доменов.</p>
 </div>
 </div>
 </section>
@@ -268,12 +268,12 @@ tolstik.dev</a>
 <section id="how" aria-labelledby="how-title">
 <h2 id="how-title">Как устроено</h2>
 <details>
-<summary>Один сервер и четыре программы — как это работает технически?</summary>
+<summary>Один сервер и семь программ — как это работает технически?</summary>
 <p>Traefik на портах 80/443 (Let's Encrypt) раздаёт поддомены
-<i>tasks / support / inbox / warehouse</i>.tolstik.dev. Дальше у каждого проекта —
+<i>tasks / support / inbox / warehouse / crm / billing / areyoubot</i>.tolstik.dev. Дальше у каждого проекта —
 свой контейнер внутри серверных сетей, порты приложений наружу не публикуются.
-PostgreSQL 16 — общий, с отдельной базой на проект (Задачи, Поддержка, Склад);
-у «Сообщений» вместо него локальный SQLite-файл.</p>
+PostgreSQL 16 — общий, с отдельной базой на проект (Задачи, Поддержка, Склад, Клиенты, Оплата);
+у «Сообщений» вместо него локальный SQLite-файл, «Ты бот?» работает без базы данных.</p>
 </details>
 <details>
 <summary>А как с авторизацией?</summary>
@@ -312,6 +312,9 @@ PostgreSQL 16 — общий, с отдельной базой на проект
 <a href="https://support.tolstik.dev/">Поддержка — support.tolstik.dev</a>
 <a href="https://inbox.tolstik.dev/">Сообщения — inbox.tolstik.dev</a>
 <a href="https://warehouse.tolstik.dev/">Склад — warehouse.tolstik.dev</a>
+<a href="https://crm.tolstik.dev/">Клиенты — crm.tolstik.dev</a>
+<a href="https://billing.tolstik.dev/">Оплата — billing.tolstik.dev</a>
+<a href="https://areyoubot.tolstik.dev/">Ты бот? — areyoubot.tolstik.dev</a>
 </div>
 <div><h3>Разделы</h3>
 <a href="#plans">Проекты и характеристики</a>
@@ -330,5 +333,5 @@ PostgreSQL 16 — общий, с отдельной базой на проект
 <div class="wrap foot-bottom"><span>© 2026 tolstik.dev — портал проектов</span><span>обновлено в декабре 2026</span></div>
 </footer>
 <script src="/portal-bar.js" data-portal-bar defer></script>
-<script src="/app.js?v=2"></script>
+<script src="/app.js?v=3"></script>
 </body></html>

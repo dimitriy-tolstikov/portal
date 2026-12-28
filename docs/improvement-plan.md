@@ -34,7 +34,7 @@ P3 — волны 2–3 (`docs/plan.md` §1).
 
 ## P0. Презентация и гигиена (часы, максимальный эффект)
 
-- [ ] Лендинг привести к факту: шесть проектов вместо «четырёх»; единая
+- [x] Лендинг привести к факту (2026-12-28: семь проектов с areyoubot, support — PUBLIC, crm/billing без «бежевого»): шесть проектов вместо «четырёх»; единая
   матрица «открыто/закрыто» с README (support — PUBLIC по README, на
   лендинге «закрыты»); убрать противоречие подсветки crm/billing
   («бежевый = открытый код» vs подпись «закрытое демо»); добавить
@@ -43,22 +43,28 @@ P3 — волны 2–3 (`docs/plan.md` §1).
   гейт оплаты) и видео 2–3 минуты по цепочке «гость → CRM → задача →
   счёт → mock-оплата → отгрузка» в публичный README + в корневой репозиторий
   (критерий приёмки §6 `docs/plan.md`).
-- [ ] Защитные заголовки одной Traefik-middleware (HSTS, CSP,
-  X-Content-Type-Options, Referrer-Policy, Permissions-Policy);
-  `server_tokens off` в nginx лендинга.
-- [ ] Бэкап скриптом, а не только описанием в runbook: ночной
+- [x] Защитные заголовки одной Traefik-middleware на всех роутерах (2026-12-28):
+  HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, `frameDeny`,
+  CSP — пока report-only (строгий CSP по модулям требует отдельной настройки
+  из-за inline/Next.js); `server_tokens off` в nginx лендинга.
+- [~] Бэкап скриптом — ОТКЛОНЕНО владельцем 2026-12-28: ценного на сервере нет, всё поднимается из сидов (`seed-demo.sh`), бэкап не нужен. Только описание в runbook: ночной
   `pg_dump` общей PG + SQLite `.backup` inbox, ротация 7 дней, копия вне
   сервера; тестовое восстановление до публичного показа (H5 аудита).
-- [ ] Увести `POST /admin/cleanup` с публичного роута auth (только
-  внутри docker-сети или отдельный внутренний listener) и сравнение
-  токена через `hmac.compare_digest` (M8).
-- [ ] Digest-пины образов в compose (`@sha256:...`) вместо плавающих
+- [x] Увести `POST /admin/cleanup` с публичного роута auth: роут auth ограничен
+  `PathRegexp ^/(login|logout|me|authz|healthz)$` (cleanup — только docker exec
+  изнутри контейнера) и сравнение токена через `hmac.compare_digest` (M8, 2026-12-28).
+- [~] Digest-пины образов в compose (`@sha256:...`) вместо плавающих
   `:demo` для traefik/postgres/nginx и модулей (M13); пин GitHub Actions
-  на SHA (M15).
+  на SHA (M15). Сделано частично 2026-12-28: запинены traefik, postgres
+  (nginx-база была запинена в Dockerfile) и публичный areyoubot, Actions —
+  все на SHA. Остаток: приватные GHCR-образы модулей — digest'ы не резолвятся
+  текущим `gh`-токеном (нет `read:packages`, 403); дозапинить токеном со
+  scope или с сервера после `docker login ghcr.io`. Учтено в rollback
+  (`scripts/deploy.sh` пропускает `@` в теге).
 
 ## P1. Функциональные пробелы снимка
 
-- [ ] Реальный LLM в одном модуле (support ИЛИ inbox) за интервью-профилем:
+- [~] Реальный LLM в одном модуле ПО ПЛАНУ `docs/llm-plan.md` (вариант A — support первым; реализовано 2026-12-28 в репозитории ai-support-agent: провайдер opencode CLI + бюджет/лимиты/max_tokens/clamp/фолбэк в mock, тесты и локальный живой прогон зелёные; осталось задеплоить и включить `LLM_PROVIDER=opencode` на сервере) за интервью-профилем:
   бюджет и rate-limit на гостя, честная подпись «mock» на лендинге снимается
   только после включения. Это шаг 5.6 `docs/plan.md` — главный пробел против
   AI-вакансий.

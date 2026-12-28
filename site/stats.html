@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="nofollow,noindex">
+<title>Статистика портала — tolstik.dev</title>
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#fffaf4;color:#2b1d13;margin:0;padding:24px;box-sizing:border-box}
+.wrap{max-width:880px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px} h2{font-size:17px;margin:26px 0 8px}
+p.note{color:#6d5b4a;font-size:13px;margin:0 0 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.card{background:#fff;border:1px solid #ead9c3;border-radius:14px;padding:14px 16px}
+.card .big{font-size:26px;font-weight:700;color:#9a3b12}
+.card .lbl{font-size:12px;color:#6d5b4a;margin-top:2px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
+th,td{border:1px solid #ead9c3;padding:6px 10px;text-align:left}
+th{background:#f7ead9}
+.err{background:#fdecea;border:1px solid #e8b4ac;border-radius:10px;padding:10px 14px;font-size:13px}
+</style></head><body><div class="wrap">
+<h1>Статистика tolstik.dev</h1>
+<p class="note">Приватный раздел (Traefik basic-auth). Посещения — бикон лендинга в auth-БД (хранение 90 дней);
+гости — учётки гостевой SSO; расход LLM — in-process счётчик support за сегодня (сбрасывается при рестарте бэкенда, модель бесплатная — деньги не тратятся, считаем токены/ходы).</p>
+<div id="err"></div>
+<h2>Сегодня</h2>
+<div class="cards" id="cards"><div class="card"><div class="big">…</div><div class="lbl">загрузка</div></div></div>
+<h2>LLM (support, сегодня)</h2>
+<div class="cards" id="llmCards"><div class="card"><div class="big">…</div><div class="lbl">загрузка</div></div></div>
+<h2>Последние 14 дней</h2>
+<div id="byDay"></div>
+<h2>Источники визитов (свои поддомены, 30 дней)</h2>
+<div id="refs"></div>
+<script>
+function card(v,l){var d=document.createElement('div');d.className='card';d.innerHTML='<div class="big"></div><div class="lbl"></div>';d.children[0].textContent=v;d.children[1].textContent=l;return d;}
+function showCards(el,items){el.innerHTML='';items.forEach(function(x){el.appendChild(card(x[0],x[1]));});}
+function table(rows,heads){if(!rows.length)return '<p class="note">нет данных</p>';var h='<table><tr>'+heads.map(function(x){return '<th></th>';}).join('')+'</tr>';rows.forEach(function(r){h+='<tr>'+r.map(function(c){return '<td></td>';}).join('')+'</tr>';});h+='</table>';var t=document.createElement('div');t.innerHTML=h;heads.forEach(function(x,i){t.querySelectorAll('th')[i].textContent=x;});rows.forEach(function(r,i){r.forEach(function(c,j){t.querySelectorAll('tr')[i+1].children[j].textContent=c;});});return t;}
+Promise.allSettled([fetch('/stats-data.json',{credentials:'same-origin'}).then(function(r){if(!r.ok)throw new Error('stats-data HTTP '+r.status);return r.json();}),
+                     fetch('/stats-llm.json',{credentials:'same-origin'}).then(function(r){if(!r.ok)throw new Error('stats-llm HTTP '+r.status);return r.json();})])
+.then(function(res){
+  var errs=[];
+  if(res[0].status==='fulfilled'){var s=res[0].value;
+    showCards(document.getElementById('cards'),[[s.visits_today,'визитов сегодня'],[s.visits_total,'визитов всего'],[s.guests_today,'гостей сегодня'],[s.guests_total,'гостей всего']]);
+    var rows=s.by_day.map(function(d){return [d.day,d.visits,d.guests];});
+    document.getElementById('byDay').appendChild(table(rows,['День','Визиты','Новые гости']));
+    document.getElementById('refs').appendChild(table(s.top_referrers.map(function(r){return [r.host,r.visits];}),['Источник','Визиты']));
+  } else { errs.push('Визиты/гости недоступны: '+res[0].reason.message+' (проверьте STATS_TOKEN в .env корня и modules/auth)'); }
+  if(res[1].status==='fulfilled'){var l=res[1].value;
+    showCards(document.getElementById('llmCards'),[[l.turns_today_global,'ходов сегодня (все гости)'],[l.tokens_today_global,'токенов сегодня (все гости)'],[l.token_budget_global||'∞','лимит токенов/день'],[l.provider||'—','провайдер']]);
+  } else { errs.push('Расход LLM недоступен: '+res[1].reason.message+' (проверьте LLM_STATS_TOKEN в .env support и что backend support на edge-сети)'); }
+  if(errs.length){var e=document.getElementById('err');errs.forEach(function(x){var p=document.createElement('p');p.className='err';p.textContent=x;e.appendChild(p);});}
+});
+</script>
+</body></html>

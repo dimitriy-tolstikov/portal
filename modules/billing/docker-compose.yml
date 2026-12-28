@@ -28,8 +28,15 @@ services:
       - traefik.http.routers.billing.rule=Host(`billing.${DOMAIN:?set DOMAIN}`)
       - traefik.http.routers.billing.entrypoints=websecure
       - traefik.http.routers.billing.tls.certresolver=letsencrypt
-      - traefik.http.routers.billing.middlewares=sso@docker
+      - traefik.http.routers.billing.middlewares=sso@docker,secheaders@docker
       - traefik.http.services.billing.loadbalancer.server.port=8000
+      - traefik.http.middlewares.secheaders.headers.stsSeconds=31536000
+      - traefik.http.middlewares.secheaders.headers.stsIncludeSubDomains=true
+      - traefik.http.middlewares.secheaders.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.secheaders.headers.frameDeny=true
+      - traefik.http.middlewares.secheaders.headers.referrerPolicy=strict-origin-when-cross-origin
+      - traefik.http.middlewares.secheaders.headers.permissionsPolicy=camera=(), microphone=(), geolocation=()
+      - traefik.http.middlewares.secheaders.headers.contentSecurityPolicyReportOnly=default-src 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'
     networks:
       # Стабильный алиас billing:8000 для intra-portal вызовов (tasks/warehouse гейт, crm picker).
       edge: { aliases: [billing] }
