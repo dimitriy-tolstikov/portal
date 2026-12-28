@@ -27,7 +27,7 @@ oauth2-proxy не используется (решение владельца в
 | `auth.` | гостевая SSO портала (`modules/auth` в этом репозитории) | FastAPI + PostgreSQL (`portal_auth`) | открыто (PUBLIC, этот репозиторий) |
 | `tasks.` | TaskManager | Next.js + Prisma + PostgreSQL | открыто (PUBLIC) |
 | `support.` | ai-support-agent (текст; телефония — отдельный profile) | FastAPI + PostgreSQL (RLS) + SSE | открыто (PUBLIC) |
-| `inbox.` | messenger-inbox-llm-demo | FastAPI + SQLite, LLM-подсказки | открыто (PUBLIC) |
+| `inbox.` | messenger-inbox-llm-demo | FastAPI + SQLite, LLM-подсказки, изоляция по гостю | открыто (PUBLIC) |
 | `warehouse.` | WarehouseSystem | .NET 9 + React + PostgreSQL | открыто (PUBLIC) |
 | `crm.` | CrmSystem (CRM-lite) — карточка клиента (волна 1.5) | FastAPI + PostgreSQL | закрыто (PRIVATE) |
 | `billing.` | BillingSystem (Billing-lite) — счета и mock-оплата, гейт `paid` для warehouse/tasks (волна 1.5) | FastAPI + PostgreSQL | закрыто (PRIVATE) |

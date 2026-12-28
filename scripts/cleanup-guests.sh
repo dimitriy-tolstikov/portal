@@ -59,6 +59,40 @@ DELETE FROM "Users" WHERE "ExternalId" = '$id';
 SQL
 done
 
+# inbox (messenger-inbox, SQLite /data/inbox.db): тенантность по owner_id (uuid гостя,
+# conversations.owner_id; messages/message_queue/suggestions — через conversations).
+# Контейнер резолвится динамически, как auth; отсутствие inbox не валит чистку остальных модулей.
+INBOX_CT=$(docker ps --filter name=inbox-api --format '{{.Names}}' | head -1)
+if [ -n "$INBOX_CT" ]; then
+  for id in $guest_ids; do
+    echo "$(date -Is) inbox: cleaning guest $id"
+    if ! docker exec "$INBOX_CT" python3 - "$id" <<'PY'
+import sqlite3, sys
+owner = sys.argv[1]
+# Файл БД общий с работающими api/worker: ждём освобождения вместо немедленной ошибки.
+con = sqlite3.connect("/data/inbox.db", timeout=30)
+cur = con.cursor()
+cur.execute("PRAGMA busy_timeout = 30000")
+conv = "SELECT id FROM conversations WHERE owner_id = ?"
+cur.execute(f"DELETE FROM suggestions WHERE conversation_id IN ({conv})", (owner,))
+cur.execute(f"DELETE FROM message_queue WHERE conversation_id IN ({conv})", (owner,))
+cur.execute(f"DELETE FROM messages WHERE conversation_id IN ({conv})", (owner,))
+cur.execute("DELETE FROM chat_messages WHERE owner_id = ?", (owner,))
+cur.execute("DELETE FROM agent_turns WHERE owner_id = ?", (owner,))
+cur.execute("DELETE FROM usage_events WHERE owner_id = ?", (owner,))
+cur.execute("DELETE FROM control_settings WHERE key LIKE ?", (f"harness_session:{owner}:%",))
+cur.execute("DELETE FROM conversations WHERE owner_id = ?", (owner,))
+con.commit()
+con.close()
+PY
+    then
+      echo "warning: inbox cleanup failed for guest $id (continuing)" >&2
+    fi
+  done
+else
+  echo "warning: inbox-api container not found, skipping inbox cleanup" >&2
+fi
+
 TOKEN=$(grep ^ADMIN_TOKEN= /opt/auth/.env | cut -d= -f2)
 # auth-сервис не публикует порт наружу: дёргаем /admin/cleanup изнутри контейнера
 AUTH_CT=$(docker ps --filter name=auth-auth --format '{{.Names}}' | head -1)

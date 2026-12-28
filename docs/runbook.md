@@ -69,8 +69,9 @@ watchdog на самовосстановление узлов. Для Next.js ta
 `PortalBarLoader` (useEffect после маунта). В новый React/Next-модуль — тот же приём,
 не тег в head.
 
-- `data-user-mode="owner"` — для owner-only сервисов (warehouse, inbox): статичная
-  подпись «Владелец» вместо гостя. По умолчанию (`guest`) бар тянет имя из
+- `data-user-mode="owner"` — для owner-only сервисов (warehouse): статичная
+  подпись «Владелец» вместо гостя (inbox с 2026-12-28 — в гостевом режиме, как
+  остальные модули). По умолчанию (`guest`) бар тянет имя из
   `GET https://auth.tolstik.dev/me` (кука `.tolstik.dev`, CORS только для своих поддоменов).
 - Бар сам ставит `padding-top:44px` на `<html>`; приложениям с лейаутом на 100vh
   нужна точечная компенсация (пример — inbox: `html.portal-bar-on .layout{height:calc(100dvh - 44px)}`).
