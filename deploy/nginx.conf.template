@@ -42,6 +42,15 @@ server {
         try_files $uri =404;
     }
 
+    # Фавиконки модулей (/icons/<модуль>.svg): канонический набор на portal.*, модули ссылаются
+    # сюда из portal-theme.js/portal-bar.js. Кэш короткий с ревалидацией (как у js/css выше),
+    # иначе immutable-правило ниже на неделю запретит обновить глиф без ?v= в чужих репозиториях.
+    location /icons/ {
+        access_log off;
+        add_header Cache-Control "public, max-age=300" always;
+        try_files $uri =404;
+    }
+
     location ~* \.(css|js|mjs|svg|ico|png|jpg|jpeg|gif|woff2?|ttf)$ {
         access_log off;
         add_header Cache-Control "public, immutable, max-age=604800" always;

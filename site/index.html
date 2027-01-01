@@ -3,11 +3,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Портал проектов — tolstik.dev</title>
 <meta name="description" content="Семь моих проектов на одном сервере: задачи, поддержка клиентов, сообщения, склад, клиенты, оплата и проверка браузера. Характеристики, демо и как устроено.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239a3b12'/%3E%3Cpath d='M9 9h14v4.5h-5V23h-4v-9.5H9z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/style.css?v=3">
+<link rel="icon" type="image/svg+xml" href="/icons/portal.svg">
+<link rel="stylesheet" href="/style.css?v=4">
 </head><body><div class="util"><div class="wrap util-in">
 <span><b>Демо без установки</b> — ссылки ниже</span>
-<span class="right">обновлено в декабре 2026</span>
+<span class="right" data-live-status>статус сервисов: загружается…</span>
 </div></div>
 
 <div class="hero">
@@ -303,36 +303,77 @@ PostgreSQL 16 — общий, с отдельной базой на проект
 <a class="fbtn" href="#how">Как устроено</a>
 </div>
 </div>
+<nav class="fmods" aria-label="Модули портала">
+<a href="https://tasks.tolstik.dev/" title="Задачи — tasks.tolstik.dev" aria-label="Задачи"><img src="/icons/tasks.svg" alt="" width="34" height="34"></a>
+<a href="https://support.tolstik.dev/" title="Поддержка — support.tolstik.dev" aria-label="Поддержка"><img src="/icons/support.svg" alt="" width="34" height="34"></a>
+<a href="https://inbox.tolstik.dev/" title="Сообщения — inbox.tolstik.dev" aria-label="Сообщения"><img src="/icons/inbox.svg" alt="" width="34" height="34"></a>
+<a href="https://warehouse.tolstik.dev/" title="Склад — warehouse.tolstik.dev" aria-label="Склад"><img src="/icons/warehouse.svg" alt="" width="34" height="34"></a>
+<a href="https://crm.tolstik.dev/" title="Клиенты — crm.tolstik.dev" aria-label="Клиенты"><img src="/icons/crm.svg" alt="" width="34" height="34"></a>
+<a href="https://billing.tolstik.dev/" title="Оплата — billing.tolstik.dev" aria-label="Оплата"><img src="/icons/billing.svg" alt="" width="34" height="34"></a>
+<a href="https://areyoubot.tolstik.dev/" title="Ты бот? — areyoubot.tolstik.dev" aria-label="Ты бот?"><img src="/icons/areyoubot.svg" alt="" width="34" height="34"></a>
+</nav>
 <p class="statement">Все проекты —<br>за одним адресом<small>живут на одном сервере с 2026 года</small></p>
 </div></div>
 <footer class="foot-solid">
 <div class="wrap foot-cols">
 <div><h3>Проекты</h3>
-<a href="https://tasks.tolstik.dev/api/auth/guest">Задачи — tasks.tolstik.dev</a>
-<a href="https://support.tolstik.dev/">Поддержка — support.tolstik.dev</a>
-<a href="https://inbox.tolstik.dev/">Сообщения — inbox.tolstik.dev</a>
-<a href="https://warehouse.tolstik.dev/">Склад — warehouse.tolstik.dev</a>
-<a href="https://crm.tolstik.dev/">Клиенты — crm.tolstik.dev</a>
-<a href="https://billing.tolstik.dev/">Оплата — billing.tolstik.dev</a>
-<a href="https://areyoubot.tolstik.dev/">Ты бот? — areyoubot.tolstik.dev</a>
+<a class="fproj" href="https://tasks.tolstik.dev/"><img src="/icons/tasks.svg" alt="" width="22" height="22"><span>Задачи</span><span class="sdot" data-svc="tasks" title="статус загружается"></span></a>
+<a class="fproj" href="https://support.tolstik.dev/"><img src="/icons/support.svg" alt="" width="22" height="22"><span>Поддержка</span><span class="sdot" data-svc="support" title="статус загружается"></span></a>
+<a class="fproj" href="https://inbox.tolstik.dev/"><img src="/icons/inbox.svg" alt="" width="22" height="22"><span>Сообщения</span><span class="sdot" data-svc="inbox" title="статус загружается"></span></a>
+<a class="fproj" href="https://warehouse.tolstik.dev/"><img src="/icons/warehouse.svg" alt="" width="22" height="22"><span>Склад</span><span class="sdot" data-svc="warehouse" title="статус загружается"></span></a>
+<a class="fproj" href="https://crm.tolstik.dev/"><img src="/icons/crm.svg" alt="" width="22" height="22"><span>Клиенты</span><span class="sdot" data-svc="crm" title="статус загружается"></span></a>
+<a class="fproj" href="https://billing.tolstik.dev/"><img src="/icons/billing.svg" alt="" width="22" height="22"><span>Оплата</span><span class="sdot" data-svc="billing" title="статус загружается"></span></a>
+<a class="fproj" href="https://areyoubot.tolstik.dev/"><img src="/icons/areyoubot.svg" alt="" width="22" height="22"><span>Ты бот?</span><span class="sdot" data-svc="areyoubot" title="статус загружается"></span></a>
 </div>
 <div><h3>Разделы</h3>
 <a href="/status">Статус сервисов</a>
+<a href="/stats">Статистика портала</a>
 <a href="#plans">Проекты и характеристики</a>
 <a href="#scenes">Как проекты связаны</a>
 <a href="#how">Как устроено</a>
 <a href="#about">О портале</a>
 </div>
-<div><h3>Стек</h3>
-<p>Next.js · FastAPI · .NET 9<br>PostgreSQL 16 · SQLite<br>Traefik · HTTPS</p>
-</div>
 <div><h3>tolstik.dev</h3>
 <p>Портал-витрина собственных проектов автора. Код заказчика принадлежит заказчику; собственные наработки подняты как живые демо.</p>
-<a href="https://github.com/dimitriy-tolstikov" target="_blank" rel="noopener">GitHub автора &#8599;</a>
+<a class="fbtn-gh" href="mailto:admin@tolstik.dev">Написать автору</a><a class="fbtn-gh" href="https://github.com/dimitriy-tolstikov" target="_blank" rel="noopener">GitHub автора &#8599;</a>
 </div>
 </div>
-<div class="wrap foot-bottom"><span>© 2026 tolstik.dev — портал проектов</span><span>обновлено в декабре 2026</span></div>
+<div class="wrap foot-bottom"><span>© 2027 tolstik.dev — портал проектов</span><span data-live-status>статус сервисов: загружается…</span></div>
 </footer>
 <script src="/portal-bar.js" data-portal-bar defer></script>
 <script src="/app.js?v=3"></script>
+<script>
+(function () {
+  var dots = document.querySelectorAll('.sdot[data-svc]');
+  var labels = document.querySelectorAll('[data-live-status]');
+  if (!dots.length && !labels.length) return;
+  function setText(t) { labels.forEach(function (el) { el.textContent = t; }); }
+  function load() {
+    fetch('/status-data.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        var byName = {};
+        (data.services || []).forEach(function (s) { byName[s.name] = s; });
+        dots.forEach(function (d) {
+          var s = byName[d.getAttribute('data-svc')];
+          if (!s) return;
+          d.classList.toggle('up', s.status === 'up');
+          d.classList.toggle('down', s.status !== 'up');
+          d.title = s.status === 'up' ? 'работает' : 'недоступен';
+        });
+        var time = new Date(data.checked_at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        if (data.summary && data.summary.up === data.summary.total)
+          setText('все сервисы работают · проверено в ' + time);
+        else if (data.summary)
+          setText('доступно ' + data.summary.up + ' из ' + data.summary.total + ' · проверено в ' + time);
+      })
+      .catch(function () {
+        dots.forEach(function (d) { d.title = 'статус неизвестен'; });
+        setText('статус сервисов временно недоступен');
+      });
+  }
+  load();
+  setInterval(load, 60000);
+})();
+</script>
 </body></html>

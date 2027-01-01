@@ -38,5 +38,24 @@ window.__portalThemeLoaded = true;
     link.href = 'https://portal.' + base + '/portal-theme.css';
     (document.head || root).appendChild(link);
   }
+
+  /* Фавиконка: канонический набор — https://portal.<base>/icons/<модуль>.svg на portal.*
+     (единый коричневый квадрат + свой глиф проекта). Ставится рано, синхронно из <head>:
+     без мигания дефолтной иконкой фреймворка (vite.svg у warehouse, отсутствие у billing).
+     Свои rel=icon страницы заменяем только на поддоменах портала; на localhost/standalone
+     скрипт не срабатывает (guard выше) — там остаётся родная иконка модуля.
+     Незнакомый поддомен (auth и т.п.) не трогаем — файла для него в наборе нет. */
+  var ICON_MODULES = ['portal', 'tasks', 'support', 'inbox', 'warehouse', 'crm', 'billing', 'areyoubot'];
+  if (moduleName && ICON_MODULES.indexOf(moduleName) !== -1 && /[a-z]/i.test(parts[parts.length - 1])) {
+    var head = document.head || root;
+    var oldIcons = head.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]');
+    for (var i = 0; i < oldIcons.length; i++) oldIcons[i].remove();
+    var icon = document.createElement('link');
+    icon.id = 'portal-icon';
+    icon.rel = 'icon';
+    icon.type = 'image/svg+xml';
+    icon.href = 'https://portal.' + base + '/icons/' + moduleName + '.svg';
+    head.appendChild(icon);
+  }
 })();
 }

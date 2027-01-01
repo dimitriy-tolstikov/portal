@@ -27,6 +27,24 @@ window.__portalBarLoaded = true;
     document.head.appendChild(pc);
   } catch (e) {}
 
+  /* Фавиконка (фолбэк для модулей без portal-theme.js — напр. areyoubot):
+     ранний синхронный путь ставит portal-theme.js; здесь — только если иконки ещё нет
+     совсем, чтобы не мигать и не затирать родную. Набор — те же /icons/<sub>.svg с portal.*,
+     список MODULES ниже и есть белый список (auth сюда не входит — своей иконки в наборе нет). */
+  if (!document.querySelector('link[rel="icon"], link[rel="shortcut icon"]')) {
+    try {
+      var known = ['portal', 'tasks', 'support', 'inbox', 'warehouse', 'crm', 'billing', 'areyoubot'];
+      if (known.indexOf(current) !== -1 && /[a-z]/i.test(parts[parts.length - 1])) {
+        var fav = document.createElement('link');
+        fav.id = 'portal-icon';
+        fav.rel = 'icon';
+        fav.type = 'image/svg+xml';
+        fav.href = 'https://portal.' + base + '/icons/' + current + '.svg';
+        (document.head || document.documentElement).appendChild(fav);
+      }
+    } catch (e) {}
+  }
+
   var MODULES = [
     { sub: 'portal',    name: 'Портал',       path: '/' },
     { sub: 'tasks',     name: 'Задачи',       path: '/api/auth/guest' },
@@ -34,11 +52,15 @@ window.__portalBarLoaded = true;
     { sub: 'inbox',     name: 'Сообщения',    path: '/' },
     { sub: 'warehouse', name: 'Склад',        path: '/' },
     { sub: 'crm',       name: 'Клиенты',      path: '/' },
-    { sub: 'billing',   name: 'Оплата',       path: '/' }
+    { sub: 'billing',   name: 'Оплата',       path: '/' },
+    { sub: 'areyoubot', name: 'Ты бот?',      path: '/' }
   ];
   function urlOf(m) { return 'https://' + m.sub + '.' + base + m.path; }
   var nameOf = {};
   MODULES.forEach(function (m) { nameOf[m.sub] = m.name; });
+  /* Подписи для переходов на инфраструктурные поддомены (не модули меню):
+     иначе в оверлее будет голый hostname вида «auth.tolstik.dev» (клик «войти» у гостя). */
+  nameOf['auth'] = 'Вход';
 
   /* --- экран загрузки: создаём РАНО (сразу при исполнении скрипта, defer — DOM уже есть),
      до window load и до init(): иначе перехода не видно, а после load он ещё и виснет. --- */
@@ -81,7 +103,13 @@ window.__portalBarLoaded = true;
   function showLoading(label) {
     if (!document.body) return;
     ensureLoader();
-    if (loaderText) loaderText.textContent = label ? 'Открываем «' + label + '»…' : 'Загружаем…';
+    /* Голый hostname («auth.tolstik.dev») вместо имени — кривой текст: показываем общий.
+       Знак конца («Ты бот?») уже внутри кавычек — многоточие после него не нужно. */
+    var name = String(label || '').trim();
+    if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(name)) name = '';
+    if (loaderText) loaderText.textContent = name
+      ? 'Открываем «' + name + '»' + (/[?!…]$/.test(name) ? '' : '…')
+      : 'Загружаем…';
     loader.classList.add('on');
     if (failsafeTimer) clearTimeout(failsafeTimer);
     failsafeTimer = setTimeout(hideLoading, 8000); // failsafe от зависшего оверлея
@@ -210,7 +238,7 @@ window.__portalBarLoaded = true;
     if (!url.hostname.endsWith('.' + base)) return;
     if (navPending) return;
     navPending = true;
-    var label = a.getAttribute('data-portal-nav') || nameOf[url.hostname.split('.')[0]] || url.hostname;
+    var label = a.getAttribute('data-portal-nav') || nameOf[url.hostname.split('.')[0]];
     markNav();
     showLoading(label);
     e.preventDefault();
